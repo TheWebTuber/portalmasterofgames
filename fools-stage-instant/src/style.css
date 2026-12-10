@@ -164,25 +164,6 @@ h2 {
   transition: transform 0.15s;
   box-shadow: 0 18px 50px #0003;
 }
-.card .portrait {
-  height: 170px;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse, var(--accent), transparent 65%);
-  background-size: 100% 160%;
-  color: #11141b;
-  font: 110px Georgia;
-  border-radius: 8px;
-  position: relative;
-}
-.portrait:after {
-  content: "✦";
-  position: absolute;
-  right: 25px;
-  top: 15px;
-  font-size: 26px;
-  color: var(--accent);
-}
 .card h3 {
   font: 30px Georgia;
   margin: 15px 0 0;
@@ -340,9 +321,6 @@ input[type="checkbox"] {
   .cast,
   .combatants {
     grid-template-columns: 1fr;
-  }
-  .card .portrait {
-    height: 130px;
   }
   .version {
     display: none;

@@ -35,3 +35,17 @@ Browser automation was attempted. Chrome was unavailable through the browser too
 ## Acceptance status
 
 Phase 1 core engine/save acceptance is automated and passing. The playable UI is implemented but awaits real browser acceptance. Mandatory scan-once tests that depend on online play, a true best-of series, durable physical recovery records or real hardware remain future milestone checks, not passed by the mock tests.
+
+## Grand Duel update — 0.2.0
+
+Executed node --test tests/*.test.cjs: 21 passed, 0 failed. Includes 135 complete seeded AI pairings within tests and three lightweight DOM-contract integration tests. Separate 900-match tuning sample is recorded in GRAND_DUEL.md. Syntax checks pass. Browser rendering and real hardware remain unverified; DOM contract tests are not browser tests.
+
+## Blank artwork and responsive checks
+
+All 21 automated tests pass after blanking the artwork. In headless Microsoft Edge 158 on Windows, the game passed checks at 320, 390, 768, 1024, and 1440 CSS pixels. At each width, both cast and duel cards rendered blank artwork frames. The check changed the rival, completed a local duel, and saved progress in browser storage. The cast, duel, results, collection, portal, and rules screens fit without horizontal scrolling. The Strike button measured at least 44 CSS pixels high.
+
+These checks use viewport sizes in one browser engine. Safari, Firefox, real touch input, and physical phones and tablets still need direct testing.
+
+## Opening coin toss
+
+All 22 automated tests pass. The opening coin test covers both sides of the 50/50 cutoff and checks that the first move passes control to the other player. The UI tests cover a fresh toss on rematch and a computer opponent taking the opening turn. Headless Edge confirmed both outcomes, completed duels and rematches at viewport widths from 320 to 1440 pixels, and displayed the result with animation disabled at 320 pixels.

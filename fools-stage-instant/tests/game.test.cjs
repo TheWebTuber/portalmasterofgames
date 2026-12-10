@@ -4,8 +4,8 @@ for (const file of ["data", "characters", "engine", "reader"])
   require("../src/" + file + ".js");
 const make = (id) => FSI.createCharacter(id, undefined, crypto.randomUUID());
 function finish(a, b, id = "match", seed = 42) {
-  let battle = FSI.newBattle([a, b], id),
-    rng = FSI.seeded(seed);
+  const rng = FSI.seeded(seed);
+  let battle = FSI.newBattle([a, b], id, rng);
   while (!battle.finished) {
     const action = FSI.aiAction(battle);
     battle = FSI.act(
@@ -48,7 +48,7 @@ test("engine rejects illegal turn, target, cost, cooldown and finished actions w
   assert.throws(() => FSI.act(end, end.turn, "pass", end.turn, Math.random));
 });
 test("critical, miss, defense, healing and energy behave as documented", () => {
-  let b = FSI.newBattle([make("corvin"), make("alias")], "x");
+  let b = FSI.newBattle([make("corvin"), make("alias")], "x", () => 0);
   const miss = FSI.act(b, 0, "attack", 1, () => 0);
   assert.equal(miss.participants[1].hp, 42);
   const crit = FSI.act(b, 0, "attack", 1, () => 0.999);
@@ -59,7 +59,7 @@ test("critical, miss, defense, healing and energy behave as documented", () => {
   assert.equal(b.participants[0].guard, false);
   b = FSI.act(b, 0, "heal", 0, () => 0.999);
   assert.equal(b.participants[0].hp, 36);
-  assert.equal(b.participants[0].cooldowns.heal, 3);
+  assert.equal(b.participants[0].cooldowns.heal, 4);
 });
 test("digital end to end: battle, XP exactly once, export and reload, normalized stats", () => {
   const a = FSI.loadCharacter(make("alias")),

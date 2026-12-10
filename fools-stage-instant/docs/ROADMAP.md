@@ -44,3 +44,13 @@ Master requirements: [MASTER_SPEC.md](MASTER_SPEC.md). Working title: Fool's Sta
 
 No phase may require tag presence in combat, accounts, paid services or a permanent online database. No deployment authorized.
 
+
+## Grand Duel polish — 0.2.0
+- [x] Three signature abilities per starter; character-aware AI.
+- [x] Original local SVG concept cards, theatrical stage and active-turn HUD.
+- [x] Shared accurate hit preview, dice results, effects and visible statuses.
+- [x] Retaliation, focus, evasion, barriers and shards with match-only lifetimes.
+- [x] 21 automated tests, including DOM contracts and scan-once regressions.
+- [x] 900 seeded matchup simulations and initial balance pass.
+- [ ] Real-browser visual, keyboard and mobile verification.
+- [ ] Human playtest and approval/replacement of concept character art.

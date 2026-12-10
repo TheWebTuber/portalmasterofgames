@@ -53,6 +53,11 @@
     s.onchange = () => onchange(s.value);
     return s;
   }
+  function blankArtSlot() {
+    const slot = node("div", undefined, "portrait");
+    slot.setAttribute("aria-hidden", "true");
+    return slot;
+  }
   function refresh() {
     $("cast").replaceChildren();
     seats.forEach((index, seat) => {
@@ -75,11 +80,11 @@
       selector.disabled = !!battle && !battle.finished;
       c.append(
         selector,
-        node("div", d.symbol, "portrait"),
-        node("div", "Placeholder emblem · artwork pending", "placeholder"),
+        node("div", "PLAYER "+(seat+1)+" / "+d.role, "card-edition"),
+        blankArtSlot(),
         node("h3", w.value.nickname),
         node("div", d.class + " / " + d.element, "meta"),
-        node("blockquote", d.lore),
+        node("blockquote", d.tagline),
       );
       const stats = node("div", undefined, "stats");
       for (const [label, val] of [
@@ -93,6 +98,7 @@
         stats.append(s);
       }
       c.append(stats);
+      const kit=node('div',undefined,'kit-preview');d.skills.forEach(id=>{const a=FSI.abilities[id];const label=node('span',(a.icon||'✦')+' '+a.name);label.title=a.description;kit.append(label);});c.append(kit,node('p',d.tip,'cast-tip'));
       c.onpointermove = (e) => {
         if (
           !$("effects").checked ||
@@ -166,6 +172,7 @@
     );
     $("start").disabled = !!battle && !battle.finished;
     $("mode").disabled = !!battle && !battle.finished;
+    $("casting").hidden=!!battle;
     status();
   }
   function status() {
@@ -220,82 +227,60 @@
     refresh();
   }
   function renderBattle() {
-    $("arena").hidden = false;
-    $("turn").textContent = battle.finished
-      ? "Curtain call"
-      : `Turn ${battle.turns + 1} · ${battle.participants[battle.turn].nickname}`;
-    $("combatants").replaceChildren();
-    battle.participants.forEach((p, i) => {
-      const c = node(
-        "article",
-        undefined,
-        "fighter" + (!battle.finished && battle.turn === i ? " current" : ""),
-      );
-      const hp = node("progress");
-      hp.max = p.stats.hp;
-      hp.value = p.hp;
-      hp.setAttribute("aria-label", p.nickname + " health");
-      c.append(
-        node("h3", p.nickname),
-        hp,
-        node(
-          "p",
-          `${p.hp}/${p.stats.hp} HP · ${p.energy}/${p.stats.energy} energy${p.guard ? " · Guard active" : ""}`,
-        ),
-      );
-      $("combatants").append(c);
+    $('arena').hidden=false;
+    const active=battle.participants[battle.turn],automated=matchMode!=='local'&&battle.turn===1;
+    $('act-label').textContent='THE GRAND DUEL / ROUND '+(Math.floor(battle.turns/2)+1);
+    $('turn').textContent=battle.finished?'The curtain falls.':active.nickname+' takes the stage.';
+    $('turn-hint').textContent=battle.finished?'Your progress is ready to travel.':automated?'Your rival is choosing a move…':active.stats.tip;
+    $('combatants').replaceChildren();
+    const latest=battle.events.at(-1);
+    battle.participants.forEach((p,i)=>{
+      const c=node('article',undefined,'fighter'+(!battle.finished&&battle.turn===i?' current':''));c.style.setProperty('--accent',p.stats.color);
+      c.append(blankArtSlot());
+      const body=node('div',undefined,'fighter-body');
+      body.append(node('div',(i===0?'PLAYER ONE':matchMode==='local'?'PLAYER TWO':'YOUR RIVAL')+' · '+p.stats.class+' / '+p.stats.element,'meta'),node('h3',p.nickname));
+      const hp=node('progress');hp.max=p.stats.hp;hp.value=p.hp;hp.setAttribute('aria-label',p.nickname+' health');
+      body.append(node('div',p.hp+' / '+p.stats.hp+' HP','health-label'),hp);
+      const energy=node('div',undefined,'energy');energy.setAttribute('aria-label',p.energy+' of '+p.stats.energy+' energy');
+      for(let j=0;j<p.stats.energy;j++){const pip=node('span',j<p.energy?'◆':'◇');pip.setAttribute('aria-hidden','true');energy.append(pip);}energy.append(node('small',p.energy+' ENERGY'));body.append(energy);
+      const statuses=node('div',undefined,'status-chips');const labels=FSI.statusLabels(p);(labels.length?labels:['Ready for the spotlight']).forEach(text=>statuses.append(node('span',text)));body.append(statuses);c.append(body);
+      if(latest&&latest.target===i&&latest.damage>0){c.classList.add('impact');c.append(node('span','−'+latest.damage,'floating-number'));}
+      if(latest&&latest.actor===i&&latest.healing>0)c.append(node('span','+'+latest.healing,'floating-number healing'));
+      $('combatants').append(c);
     });
-    $("actions").replaceChildren();
-    const seat = battle.turn,
-      p = battle.participants[seat];
-    FSI.actions(p).forEach((id) => {
-      const a = FSI.abilities[id],
-        target = a.target === "self" ? seat : 1 - seat,
-        b = button(a.name, () => take(id));
-      b.title = a.description;
-      b.append(
-        node(
-          "small",
-          a.cost +
-            " energy" +
-            (p.cooldowns[id] ? " · " + p.cooldowns[id] + " turn cooldown" : ""),
-        ),
+    $('performance').replaceChildren();
+    if (battle.turns === 0) {
+      const opening = node("div", undefined, "opening-coin");
+      const coin = node("span", String(battle.turn + 1), "coin-face");
+      coin.setAttribute("aria-hidden", "true");
+      const result = node("div");
+      result.append(
+        node("small", "Coin toss · " + battle.openingCoin),
+        node("strong", `Player ${battle.turn + 1} (${active.nickname}) goes first.`),
       );
-      if (a.target === "enemy") {
-        const difficulty = 10 - battle.participants[target].stats.defense,
-          needed = difficulty - p.stats.accuracy - (a.accuracy || 0);
-        b.append(
-          node(
-            "span",
-            Math.min(95, Math.max(5, (21 - Math.max(2, needed)) * 5)) +
-              "% hit chance",
-          ),
-        );
-      }
-      b.disabled =
-        !!FSI.actionError(battle, seat, id, target) ||
-        (matchMode !== "local" && seat === 1);
-      $("actions").append(b);
-    });
-    $("log").replaceChildren(...battle.log.map((s) => node("li", s)));
-    $("log").scrollTop = $("log").scrollHeight;
-    $("forfeit").disabled = battle.finished;
-    $("result").replaceChildren();
-    if (battle.finished) {
-      $("result").append(
-        node(
-          "p",
-          battle.winner === null
-            ? "A draw. Both wanderers live to try again."
-            : battle.participants[battle.winner].nickname + " wins the duel.",
-        ),
-        button("Rematch", start),
-        button("Save / export progress", () => view("characters")),
-        button("Save later", () =>
-          notice("Progress retained. Play again or export before closing."),
-        ),
-      );
+      opening.append(coin, result);
+      $("performance").append(opening);
     }
+    battle.events.slice(-2).forEach(e=>{const card=node('article',undefined,'roll-result'+(e.critical?' critical':''));
+      const die=node('div',e.roll===null?(FSI.abilities[e.ability].icon||'✦'):e.roll,'die');die.setAttribute('aria-label',e.roll===null?'Guaranteed effect':'D20 result '+e.roll);
+      const text=node('div');text.append(node('small',battle.participants[e.actor].nickname+' / '+(e.roll===null?'GUARANTEED':e.critical?'CRITICAL':e.hit?'HIT':'MISS')),node('strong',e.name));
+      if(e.roll!==null)text.append(node('span','D20 '+e.roll+' + '+e.modifier+' vs '+e.difficulty+(e.damageRoll?' · D'+e.damageDie+' damage roll '+e.damageRoll:'')));
+      text.append(node('p',e.detail));card.append(die,text);$('performance').append(card);
+    });
+    $('actions').replaceChildren();$('action-hint').textContent=battle.finished?'Performance complete':automated?'Waiting for rival':active.energy+' energy available · choose one action';
+    FSI.actions(active).forEach(id=>{const a=FSI.abilities[id],target=a.target==='self'?battle.turn:1-battle.turn;
+      const b=button('',()=>take(id));b.className='ability'+(active.stats.skills.includes(id)?' signature':'');b.dataset.action=id;
+      b.append(node('span',a.icon||({attack:'⚔',defend:'♜',heal:'✚',pass:'↻'}[id]),'ability-icon'),node('strong',a.name),node('p',a.description));
+      const error=FSI.actionError(battle,battle.turn,id,target);
+      b.append(node('small',error||a.cost+' ENERGY · '+(a.target==='enemy'?FSI.attackPreview(battle,battle.turn,id).chance+'% HIT':'SELF · GUARANTEED')));
+      b.disabled=!!error||automated;b.title=error||a.description;$('actions').append(b);
+    });
+    $('log').replaceChildren(...battle.log.map(text=>node('li',text)));$('log').scrollTop=$('log').scrollHeight;$('forfeit').disabled=battle.finished;
+    $('result').replaceChildren();
+    if(battle.finished){const winner=battle.winner===null?null:battle.participants[battle.winner];
+      $('result').append(node('div','✦ CURTAIN CALL ✦','eyebrow'),node('h2',winner?winner.nickname+' steals the spotlight.':'A beautifully matched duel.'),node('p',matchMode==='local'?'Both characters earned XP. Save your progress when ready.':(battle.winner===0?'60':'30')+' XP earned. Your character stays with you.'),button('Encore · rematch',start),button('Choose a new cast',()=>{battle=null;$('arena').hidden=true;refresh();$('start').focus();}),button('Save / export progress',()=>view('characters')));
+    }
+    document.body.classList.toggle('dueling',!battle.finished);
   }
   function take(id) {
     if (!battle || battle.finished) return;
@@ -327,7 +312,7 @@
         safe(() =>
           take(matchMode === "training" ? "pass" : FSI.aiAction(battle)),
         ),
-        550,
+        1250,
       );
   }
   function start() {
@@ -344,12 +329,14 @@
     renderBattle();
     scheduleAI();
     $("arena").scrollIntoView({ block: "start" });
+    $("arena").focus({preventScroll:true});
   }
   $("start").onclick = safe(start);
   $("forfeit").onclick = () => {
     if (!confirm("Abandon this match? No XP will be awarded.")) return;
     clearTimeout(timer);
     battle = null;
+    document.body.classList.remove("dueling");
     $("arena").hidden = true;
     refresh();
     notice("Match abandoned. Existing pending progression retained.");
@@ -450,6 +437,7 @@
     notice("Loaded — you can remove your character now.");
   });
   $("effects").onchange = () => {
+    document.body.classList.toggle("no-motion", !$("effects").checked);
     document.querySelectorAll(".card").forEach((c) => (c.style.transform = ""));
   };
   window.addEventListener("beforeunload", (e) => {

@@ -4,19 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Fool’s Stage Instant</title>
-    <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="src/style.css" /><link rel="stylesheet" href="src/grand-duel.css" />
   </head>
   <body>
     <header>
       <a href="#" class="brand">✧ FOOL’S STAGE <span>INSTANT</span></a
       ><span id="connection"></span
-      ><span class="version">DIGITAL EDITION · 0.1.0</span>
+      ><span class="version">DIGITAL EDITION · 0.2.0</span>
     </header>
     <main>
-      <section class="intro">
-        <div class="eyebrow">A SMALL STAGE. AN UNLIKELY LEGEND.</div>
-        <h1>Fortune favors<br />the foolish.</h1>
-        <p>Choose your wanderer. Trust the dice. Take your story with you.</p>
+      <section class="intro"><div class="hero-seal" aria-hidden="true"><span>THE</span><strong>XX</strong><span>FOOL’S STAGE</span></div>
+        <div class="eyebrow">THE GRAND DUEL · FIRST PERFORMANCE</div>
+        <h1>Every fool deserves<br />a <em>grand entrance.</em></h1>
+        <p>Three unlikely legends. One enchanted stage. Make your move, tempt fate, and steal the spotlight.</p>
         <div class="tags">
           <span>No account</span><span>No reader needed</span
           ><span>Your character. Your save.</span>
@@ -32,7 +32,7 @@
         Welcome. Choose two characters below, then raise the curtain.
       </p>
       <section id="play" class="view">
-        <div class="section-title">
+        <div id="casting"><div class="section-title">
           <div>
             <div class="eyebrow">ACT I / THE DUEL</div>
             <h2>Choose your cast</h2>
@@ -50,19 +50,18 @@
         <div class="start-row">
           <button id="start" class="primary">Raise the curtain →</button
           ><span
-            >Normalized stats · D20 combat · progress earned by both
-            players</span
+            >Normalized stats · no reader required · your progress travels with you</span
           >
         </div>
-        <section id="arena" hidden>
+        </div><section id="arena" hidden tabindex="-1">
           <div class="section-title">
-            <h2 id="turn"></h2>
+            <div><div class="eyebrow" id="act-label">THE GRAND DUEL</div><h2 id="turn"></h2><p id="turn-hint"></p></div>
             <button id="forfeit">Abandon match</button>
           </div>
           <div id="combatants" class="combatants"></div>
-          <div id="actions" class="actions"></div>
+          <div id="performance" class="performance" aria-label="Latest actions" aria-live="polite"></div><div class="action-heading"><h3>Choose your next move</h3><span id="action-hint"></span></div><div id="actions" class="actions"></div>
           <div id="result"></div>
-          <details open>
+          <details>
             <summary>Combat log · this match only</summary>
             <ol id="log" aria-live="polite"></ol>
           </details>
@@ -129,10 +128,10 @@
       <section id="rules" class="view" hidden>
         <h2>A little luck. A little strategy.</h2>
         <p>
-          The faster character goes first. Strike rolls D20 + accuracy against
+          A coin toss opens every duel and rematch. Heads gives Player 1 the
+          first turn, and tails gives it to Player 2. Strike rolls D20 + accuracy against
           10 + defense. Natural 1 misses; natural 20 hits for double damage.
-          Each character has Strike, Defend, Second wind, a unique special and
-          Recover.
+          Each character has three signature abilities, plus Strike, Defend, Second wind and Recover.
         </p>
         <p>
           Defend halves one incoming hit until your next turn. Each turn
@@ -152,18 +151,13 @@
           history, account or remote database.
         </p>
         <label
-          ><input id="effects" type="checkbox" checked /> Enable card
-          tilt</label
+          ><input id="effects" type="checkbox" checked /> Enable card tilt & combat motion</label
         >
-        <h3>Coming in later phases</h3>
+        <h3>Three ways to steal the spotlight</h3><p>Alias: Wolf’s bite restores health; Sentinel’s oath guards and retaliates; Last wolf gains +6 damage at half health. Corvin: Survey adds +4 aim and damage to the next attack; Emergency route heals and grants temporary evasion. Bonak: Gather fragments builds shards; Fracture spends them for +3 damage each; Prismatic ward absorbs 8 damage.</p><p>Guard, retaliation and evasion expire at your next turn. Focus lasts until the next attack attempt. Shards last until Fracture; barriers last until depleted. Nothing carries into the next match or your character save. Retaliation can end a duel, including a simultaneous-knockout draw.</p><h3>Coming in later phases</h3>
         <p>
           Build customization and printable cards → offline installation →
           private online rooms → phone NFC → optional ESP32 portal → cooperative
           adventures.
-        </p>
-        <p>
-          Current visuals are original typographic placeholders. No character
-          artwork or models were found in the workspace.
         </p>
         <a href="docs/ROADMAP.md">Implementation checklist</a> ·
         <a href="docs/MASTER_SPEC.md">Master specification</a>
