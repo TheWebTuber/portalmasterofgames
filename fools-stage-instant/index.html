@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fool’s Stage Instant</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="#" class="brand">✧ FOOL’S STAGE <span>INSTANT</span></a
+      ><span id="connection"></span
+      ><span class="version">DIGITAL EDITION · 0.1.0</span>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">A SMALL STAGE. AN UNLIKELY LEGEND.</div>
+        <h1>Fortune favors<br />the foolish.</h1>
+        <p>Choose your wanderer. Trust the dice. Take your story with you.</p>
+        <div class="tags">
+          <span>No account</span><span>No reader needed</span
+          ><span>Your character. Your save.</span>
+        </div>
+      </section>
+      <nav aria-label="Game navigation">
+        <button data-view="play" class="active">The stage</button
+        ><button data-view="characters">My characters</button
+        ><button data-view="portal">Portal simulator</button
+        ><button data-view="rules">Rules & roadmap</button>
+      </nav>
+      <p id="notice" role="status" aria-live="polite">
+        Welcome. Choose two characters below, then raise the curtain.
+      </p>
+      <section id="play" class="view">
+        <div class="section-title">
+          <div>
+            <div class="eyebrow">ACT I / THE DUEL</div>
+            <h2>Choose your cast</h2>
+          </div>
+          <label
+            >Match mode
+            <select id="mode">
+              <option value="ai">Singleplayer · AI</option>
+              <option value="training">Training · passive opponent</option>
+              <option value="local">Local · two players</option>
+            </select></label
+          >
+        </div>
+        <div id="cast" class="cast"></div>
+        <div class="start-row">
+          <button id="start" class="primary">Raise the curtain →</button
+          ><span
+            >Normalized stats · D20 combat · progress earned by both
+            players</span
+          >
+        </div>
+        <section id="arena" hidden>
+          <div class="section-title">
+            <h2 id="turn"></h2>
+            <button id="forfeit">Abandon match</button>
+          </div>
+          <div id="combatants" class="combatants"></div>
+          <div id="actions" class="actions"></div>
+          <div id="result"></div>
+          <details open>
+            <summary>Combat log · this match only</summary>
+            <ol id="log" aria-live="polite"></ol>
+          </details>
+        </section>
+      </section>
+      <section id="characters" class="view" hidden>
+        <h2>Your traveling company</h2>
+        <p>
+          Progress lives in memory until you explicitly save or export. Digital
+          files are independent snapshots; they do not synchronize with physical
+          tags.
+        </p>
+        <form id="create">
+          <label
+            >Starter
+            <select id="definition"></select></label
+          ><label
+            >Nickname
+            <input
+              id="nickname"
+              maxlength="32"
+              placeholder="Optional nickname" /></label
+          ><button>Create character</button>
+        </form>
+        <div class="toolbar">
+          <label class="file"
+            >Import character JSON
+            <input
+              type="file"
+              id="import"
+              accept=".json,application/json" /></label
+          ><button id="load-local">Load local saves</button
+          ><button id="delete-local">Delete local saves</button>
+        </div>
+        <div id="collection"></div>
+      </section>
+      <section id="portal" class="view" hidden>
+        <div class="eyebrow">SIMULATION ONLY · NO REAL NFC</div>
+        <h2>Scan it. Put it away. Play.</h2>
+        <p>
+          The reader is an import/export tool. Removing a tag or disconnecting
+          the reader never changes an active match.
+        </p>
+        <div class="toolbar">
+          <button id="connect">Connect simulator</button
+          ><button id="disconnect">Disconnect simulator</button>
+        </div>
+        <label
+          >Simulated physical tag
+          <select id="tag"></select
+        ></label>
+        <div class="toolbar">
+          <button id="present">Present tag</button
+          ><button id="remove">Remove tag</button
+          ><button id="scan">Load once</button>
+        </div>
+        <p id="reader-status"></p>
+        <p>
+          To save: present the matching tag, then use “Save to simulated tag” in
+          My characters. Real phone NFC and USB portal support are planned in
+          phases 5–6.
+        </p>
+      </section>
+      <section id="rules" class="view" hidden>
+        <h2>A little luck. A little strategy.</h2>
+        <p>
+          The faster character goes first. Strike rolls D20 + accuracy against
+          10 + defense. Natural 1 misses; natural 20 hits for double damage.
+          Each character has Strike, Defend, Second wind, a unique special and
+          Recover.
+        </p>
+        <p>
+          Defend halves one incoming hit until your next turn. Each turn
+          restores 1 energy; Recover restores 3 more. Cooldowns tick at the
+          start of your turn. Reduce the opponent to zero HP to win. A match
+          draws after 120 actions. Abandoned matches award no XP.
+        </p>
+        <p>
+          A completed match awards 60 XP to the winner and 30 to the other
+          player (30 each on a draw). Every 100 XP adds a level, up to 20.
+          Combat uses normalized base stats in this prototype. XP never writes
+          to NFC automatically.
+        </p>
+        <p>
+          AI and training opponents do not earn collection rewards. Local mode
+          rewards both loaded characters. There is no permanent score, match
+          history, account or remote database.
+        </p>
+        <label
+          ><input id="effects" type="checkbox" checked /> Enable card
+          tilt</label
+        >
+        <h3>Coming in later phases</h3>
+        <p>
+          Build customization and printable cards → offline installation →
+          private online rooms → phone NFC → optional ESP32 portal → cooperative
+          adventures.
+        </p>
+        <p>
+          Current visuals are original typographic placeholders. No character
+          artwork or models were found in the workspace.
+        </p>
+        <a href="docs/ROADMAP.md">Implementation checklist</a> ·
+        <a href="docs/MASTER_SPEC.md">Master specification</a>
+      </section>
+    </main>
+    <footer>
+      FOOL’S STAGE INSTANT
+      <span>Scan it. Put it away. Play. Save when ready.</span>
+    </footer>
+    <script src="src/data.js"></script>
+    <script src="src/characters.js"></script>
+    <script src="src/engine.js"></script>
+    <script src="src/reader.js"></script>
+    <script src="src/ui.js"></script>
+  </body>
+</html>
