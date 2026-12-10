@@ -4,11 +4,12 @@ class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.hidden=false;this.disabled=false;this.value='';this.checked=true;this.dataset={};this.style={setProperty(){}};this.className='';this.textContent='';this.attrs={};this.classList={add:()=>{},remove:()=>{},toggle:()=>{}};}
  append(...items){this.children.push(...items);}replaceChildren(...items){this.children=items;}setAttribute(k,v){this.attrs[k]=v;}focus(){}scrollIntoView(){}click(){if(!this.disabled)return this.onclick?.();}
 }
-function app(){const html=fs.readFileSync(__dirname+'/../index.html','utf8'),ids={};for(const match of html.matchAll(/id="([^"]+)"/g))ids[match[1]]=new Element('div');ids.mode.value='local';const nav=['play','characters','portal','rules'].map(id=>{const e=new Element('button');e.dataset.view=id;return e;});const timers=new Map();let sequence=0;
+function app(motion=false){const html=fs.readFileSync(__dirname+'/../index.html','utf8'),ids={};for(const match of html.matchAll(/id="([^"]+)"/g))ids[match[1]]=new Element('div');ids.mode.value='local';ids.effects.checked=motion;ids['fast-speed'].checked=false;const nav=['play','characters','portal','rules'].map(id=>{const e=new Element('button');e.dataset.view=id;return e;});const timers=new Map();let sequence=0;
  const document={body:new Element('body'),getElementById:id=>{if(!ids[id])throw Error('Missing HTML ID '+id);return ids[id];},createElement:t=>new Element(t),querySelectorAll:s=>s==='[data-view]'?nav:s==='.view'?nav.map(n=>ids[n.dataset.view]):[]};
- const storage=new Map(),context=vm.createContext({document,window:{addEventListener(){}},navigator:{onLine:true},matchMedia:()=>({matches:false}),crypto,structuredClone,TextEncoder,Blob,URL,confirm:()=>true,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:fn=>{timers.set(++sequence,fn);return sequence;},clearTimeout:id=>timers.delete(id)});
- for(const name of ['data','characters','engine','reader','ui'])vm.runInContext(fs.readFileSync(__dirname+'/../src/'+name+'.js','utf8'),context);
- return {ids,context,storage,timers};
+ const delays=new Map();
+ const storage=new Map(),context=vm.createContext({document,window:{addEventListener(){}},navigator:{onLine:true},matchMedia:()=>({matches:false}),crypto,structuredClone,TextEncoder,Blob,URL,confirm:()=>true,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:(fn,delay)=>{timers.set(++sequence,fn);delays.set(sequence,delay);return sequence;},clearTimeout:id=>{timers.delete(id);delays.delete(id);}});
+ for(const name of ['data','characters','engine','reader','portal','d20-animation','ui'])vm.runInContext(fs.readFileSync(__dirname+'/../src/'+name+'.js','utf8'),context);
+ return {ids,context,storage,timers,delays};
 }
 test('local UI duel renders kits, completes, rematches and saves without hardware',async()=>{
  const {ids,storage,context}=app();vm.runInContext('Math.random = () => 0.25',context);assert.equal(ids.cast.children.length,2);await ids.start.click();assert.equal(ids.arena.hidden,false);assert.equal(ids.casting.hidden,true);assert.equal(ids.actions.children.length,7);assert.match(ids.log.children[0].textContent,/Heads.*Player 1/);
@@ -26,4 +27,45 @@ test('AI UI schedules a turn, disables player input, then returns control',async
 });
 test('portal UI loads once and remains playable after removal and disconnect',async()=>{
  const {ids}=app();await ids.connect.click();ids.tag.value='0';await ids.present.click();await ids.scan.click();assert.match(ids.notice.textContent,/remove your character/);await ids.remove.click();await ids.disconnect.click();await ids.start.click();assert.equal(ids.arena.hidden,false);assert.match(ids['reader-status'].textContent,/disconnected/);
+});
+test("normal and fast scenes use different timings and reject repeated clicks", async () => {
+  for (const speed of [1, 2]) {
+    const { ids, context, timers, delays } = app(true);
+    vm.runInContext("Math.random = () => 0.25", context);
+    ids.mode.value = "ai";
+    ids["fast-speed"].checked = speed === 2;
+    const pending = () => [...timers][0];
+    await ids.start.click();
+    assert.equal(delays.get(pending()[0]), speed === 2 ? 600 : 1680);
+    assert.equal(ids.log.children.length, 0);
+    pending()[1]();
+    assert.equal(ids.log.children.length, 1);
+    const strike = ids.actions.children.find(button => button.dataset.action === "attack");
+    await strike.click();
+    await strike.onclick(); // Bypass the disabled control to exercise the handler guard.
+    assert.equal(delays.get(pending()[0]), speed === 2 ? 480 : 1480);
+    assert.equal(ids.log.children.length, 1);
+    pending()[1]();
+    assert.equal(ids.log.children.length, 2);
+    assert.equal(delays.get(pending()[0]), speed === 2 ? 425 : 1050);
+  }
+});
+
+test("stopping motion reveals a pending result and abandoning cancels a roll", async () => {
+  const { ids, context, timers } = app(true);
+  vm.runInContext("Math.random = () => 0.25", context);
+  await ids.start.click();
+  ids.effects.checked = false;
+  ids.effects.onchange();
+  assert.match(ids.log.children[0].textContent, /Heads/);
+  assert.equal(timers.size, 0);
+  ids.effects.checked = true;
+  ids.effects.onchange();
+  await ids.actions.children.find(button => button.dataset.action === "attack").click();
+  const delayedReveal = [...timers.values()][0];
+  await ids.forfeit.click();
+  delayedReveal();
+  assert.equal(timers.size, 0);
+  assert.equal(ids.arena.hidden, true);
+  assert.equal(ids.log.children.length, 1);
 });

@@ -31,11 +31,13 @@ Master requirements: [MASTER_SPEC.md](MASTER_SPEC.md). Working title: Fool's Sta
 - [ ] Temporary best-of series; no persistent win/loss history.
 
 ## Phase 5 — Smartphone NFC
+- [x] Browser-side one-shot Web NFC reader, prepared-tag loading, and cancel flow with simulated-device verification.
 - [ ] Measured NDEF payload, checksum, schema migration and capacity accounting.
 - [ ] Explicit initialization/load/check/save, ownership transfer and conflict comparison.
 - [ ] Verified real-device read/write, uncertain-write recovery and cross-device backups.
 
 ## Phase 6 — Optional ESP32 portal
+- [x] Browser-side Web Serial handshake, explicit load and verified save client, and versioned firmware contract.
 - [ ] Versioned protocol, serial adapter, cancellation and timeouts.
 - [ ] Verified BOM, wiring/power, firmware, enclosure and optional LEDs.
 

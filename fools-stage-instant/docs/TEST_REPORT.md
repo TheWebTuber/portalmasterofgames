@@ -49,3 +49,15 @@ These checks use viewport sizes in one browser engine. Safari, Firefox, real tou
 ## Opening coin toss
 
 All 22 automated tests pass. The opening coin test covers both sides of the 50/50 cutoff and checks that the first move passes control to the other player. The UI tests cover a fresh toss on rematch and a computer opponent taking the opening turn. Headless Edge confirmed both outcomes, completed duels and rematches at viewport widths from 320 to 1440 pixels, and displayed the result with animation disabled at 320 pixels.
+
+## Duel playback speed
+
+All 24 automated tests pass. The new tests cover both sets of timings, duplicate input during a reveal, turning motion off during a toss, and abandoning during a roll. Headless Edge rendered the two-sided coin, confirmed that the D20 canvas changed frames, and checked that the combat result matched the engine roll. The 320 and 768 pixel viewports ran at 2× and the 1440 pixel viewport ran at normal speed. All three checked combat feedback, immediate resolution with motion off, and horizontal fit.
+
+## Summoning Portal and longer normal-speed effects
+
+All 28 automated tests passed. Headless Edge exercised simulator loading, phone scan and cancellation, USB connection, scan, verified save, disconnect, and playing a scanned character after disconnect at 320, 768, and 1440 CSS pixels. Phone and USB flows used simulated device APIs. The 390 pixel run checked the real browser’s unavailable-NFC fallback. The three gameplay viewport runs verified the current coin and die timings and the motion-off path. No physical hardware was attached during testing.
+
+## Standard ACS ACR122 reader
+
+Windows PnP listed a started ACS ACR122 smart-card reader and no serial ports. The native helper compiled and passed four parser checks under Windows PowerShell and PowerShell 7. A live call to the Windows smart-card service returned access denied in the coding session. The hardware read itself still needs verification from a normal Windows PowerShell session with a prepared tag.

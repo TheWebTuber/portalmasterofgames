@@ -33,3 +33,5 @@ Static relative paths permit a folder or later static hosting under a subpath. N
 ## Grand Duel update
 
 The current ruleset and concept-art provenance are documented in GRAND_DUEL.md. Engine participants now include match-only focus, evasion, retaliation, barrier and shard fields; transient events supply UI feedback. attackPreview is shared with resolution. The portable save schema and reader module are unchanged. CSS and SVG assets are local, with no external requests.
+
+The arena takes the engine's next state once per action and reveals it after the scene. The coin uses CSS 3D transforms and the D20 uses a local Canvas 2D icosahedron that settles on the engine's roll. The 2× control halves the next scene or AI pause. System reduced motion and the Effects setting can skip reveals. Cancelling a duel clears its scene timer and animation frame.

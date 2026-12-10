@@ -12,9 +12,21 @@
     seats = [0, 1],
     battle = null,
     matchMode = "ai",
-    timer = null;
+    aiTimer = null;
+  let scene = null;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const motionEnabled = () => $("effects").checked && !reducedMotion.matches;
+  const paced = (normal, fast) => $("fast-speed").checked ? fast : normal;
   const reader = new FSI.MockReader(),
     tags = company.map((w) => structuredClone(w.value));
+  const canScanPhone = globalThis.isSecureContext && typeof globalThis.NDEFReader === "function";
+  const canConnectUsb = globalThis.isSecureContext && typeof navigator.serial?.requestPort === "function";
+  const usb = new FSI.UsbPortal(navigator.serial, () => {
+    showPortal("ready", "USB portal disconnected. Loaded characters remain playable.");
+    status();
+  });
+  let portalBusy = false;
+  let phoneScan = null;
   let presented = -1;
   const notice = (text) => {
     $("notice").textContent = text;
@@ -34,6 +46,7 @@
     return b;
   };
   const view = (id) => {
+    if (id !== "portal") phoneScan?.abort();
     document.querySelectorAll(".view").forEach((e) => (e.hidden = e.id !== id));
     document
       .querySelectorAll("[data-view]")
@@ -119,7 +132,7 @@
         node("h3", w.value.nickname + " · Level " + w.value.level),
         node(
           "p",
-          `${w.value.xp} XP · ${w.source === "mock" ? "Simulated physical snapshot" : "Digital character"} · Revision ${w.value.saveRevision}`,
+          `${w.value.xp} XP · ${({mock:"Simulated tag", phone:"Phone NFC snapshot", usb:"USB tag snapshot", digital:"Digital character"})[w.source]} · Revision ${w.value.saveRevision}`,
         ),
         node(
           "p",
@@ -161,8 +174,24 @@
             );
           }),
         );
+      if (w.source === "phone" || w.source === "usb") {
+        const save = button("Save to tag via USB", () => {
+          if (!usb.connected) return view("portal");
+          if (!confirm(`Save ${w.value.nickname} with ${w.value.xp} XP to the matching NFC tag?`)) return;
+          view("portal");
+          return portalAction("saving", "Hold the matching tag at the USB portal until the save is verified.", async () => {
+            await usb.save(w);
+            refresh();
+            return w.dirty
+              ? "Save verified. Newer progress is still pending."
+              : "Saved and verified — you can remove your character now.";
+          });
+        });
+        row.append(save);
+      }
       $("collection").append(row);
     });
+    const tagSelection = $("tag").value;
     $("tag").replaceChildren(
       ...tags.map((t, i) => {
         const o = node("option", t.nickname);
@@ -170,6 +199,7 @@
         return o;
       }),
     );
+    $("tag").value = tags[tagSelection] ? tagSelection : "0";
     $("start").disabled = !!battle && !battle.finished;
     $("mode").disabled = !!battle && !battle.finished;
     $("casting").hidden=!!battle;
@@ -181,6 +211,23 @@
     $("connection").textContent = navigator.onLine
       ? "Digital play ready"
       : "Offline · digital play ready";
+    $("phone-support").textContent = canScanPhone
+      ? "Tap a prepared character tag against the back of your NFC-enabled phone."
+      : "Phone scanning requires a supported Android browser and an HTTPS page. You can import JSON on this device.";
+    $("phone-scan").disabled = !canScanPhone || portalBusy;
+    $("cancel-phone").hidden = !phoneScan;
+    $("usb-support").textContent = !canConnectUsb
+      ? "USB requires a browser with Web Serial on an HTTPS page and a compatible portal."
+      : usb.connected ? "Connected. Present a tag to scan or save."
+        : "Connect a serial portal that supports the Fool’s Stage protocol.";
+    $("usb-connect").hidden = usb.connected;
+    $("usb-connect").disabled = !canConnectUsb || portalBusy;
+    $("usb-scan").hidden = !usb.connected;
+    $("usb-disconnect").hidden = !usb.connected;
+    $("usb-scan").disabled = portalBusy;
+    $("usb-disconnect").disabled = portalBusy;
+    $("scan").disabled = portalBusy;
+    $("simulate-scan").disabled = portalBusy;
   }
   function download(w) {
     const blob = new Blob([FSI.exportSave(w)], { type: "application/json" }),
@@ -208,7 +255,7 @@
     }
     refresh();
     notice(
-      w.source === "mock"
+      w.source !== "digital"
         ? "Local snapshot saved. Physical progression is still pending."
         : "Saved on this browser. Export JSON for a portable backup.",
     );
@@ -226,16 +273,53 @@
     company.push(FSI.loadCharacter(save));
     refresh();
   }
-  function renderBattle() {
+  function coinVisual(side, spinning = false) {
+    const stage = node("span", undefined, "coin-visual");
+    stage.setAttribute("aria-hidden", "true");
+    const coin = node("span", undefined, "coin-body");
+    coin.dataset.side = side.toLowerCase();
+    if (spinning) coin.classList.add("coin-spinning");
+    for (let layer = -3; layer <= 3; layer += 2) {
+      const rim = node("span", undefined, "coin-rim");
+      rim.style.setProperty("--depth", `${layer}px`);
+      coin.append(rim);
+    }
+    coin.append(
+      node("span", "✦", "coin-face coin-heads"),
+      node("span", "☾", "coin-face coin-tails"),
+    );
+    stage.append(coin);
+    return stage;
+  }
+  function playScene(duration, onFinish) {
+    const current = { stopAnimation: null };
+    current.finish = () => {
+      if (scene !== current) return;
+      cancelScene();
+      onFinish();
+    };
+    current.timeout = setTimeout(current.finish, duration);
+    scene = current;
+    $("arena").style.setProperty("--scene-duration", `${duration}ms`);
+    for (const control of $("actions").children) control.disabled = true;
+    return current;
+  }
+  function cancelScene() {
+    if (!scene) return;
+    clearTimeout(scene.timeout);
+    scene.stopAnimation?.();
+    scene = null;
+  }
+  function renderBattle(tossing = false) {
     $('arena').hidden=false;
     const active=battle.participants[battle.turn],automated=matchMode!=='local'&&battle.turn===1;
     $('act-label').textContent='THE GRAND DUEL / ROUND '+(Math.floor(battle.turns/2)+1);
-    $('turn').textContent=battle.finished?'The curtain falls.':active.nickname+' takes the stage.';
-    $('turn-hint').textContent=battle.finished?'Your progress is ready to travel.':automated?'Your rival is choosing a move…':active.stats.tip;
+    $('turn').textContent = tossing ? "The opening toss" : battle.finished ? "The curtain falls." : active.nickname + " takes the stage.";
+    $('turn-hint').textContent = tossing ? "Heads for Player 1. Tails for Player 2." : battle.finished ? "Your progress is ready to travel." : automated ? "Your rival is choosing a move…" : active.stats.tip;
     $('combatants').replaceChildren();
     const latest=battle.events.at(-1);
     battle.participants.forEach((p,i)=>{
-      const c=node('article',undefined,'fighter'+(!battle.finished&&battle.turn===i?' current':''));c.style.setProperty('--accent',p.stats.color);
+      const c=node('article',undefined,'fighter'+(!tossing&&!battle.finished&&battle.turn===i?' current':''));c.style.setProperty('--accent',p.stats.color);
       c.append(blankArtSlot());
       const body=node('div',undefined,'fighter-body');
       body.append(node('div',(i===0?'PLAYER ONE':matchMode==='local'?'PLAYER TWO':'YOUR RIVAL')+' · '+p.stats.class+' / '+p.stats.element,'meta'),node('h3',p.nickname));
@@ -249,16 +333,14 @@
       $('combatants').append(c);
     });
     $('performance').replaceChildren();
-    if (battle.turns === 0) {
+    if (!tossing && battle.turns === 0) {
       const opening = node("div", undefined, "opening-coin");
-      const coin = node("span", String(battle.turn + 1), "coin-face");
-      coin.setAttribute("aria-hidden", "true");
       const result = node("div");
       result.append(
         node("small", "Coin toss · " + battle.openingCoin),
         node("strong", `Player ${battle.turn + 1} (${active.nickname}) goes first.`),
       );
-      opening.append(coin, result);
+      opening.append(coinVisual(battle.openingCoin), result);
       $("performance").append(opening);
     }
     battle.events.slice(-2).forEach(e=>{const card=node('article',undefined,'roll-result'+(e.critical?' critical':''));
@@ -267,15 +349,15 @@
       if(e.roll!==null)text.append(node('span','D20 '+e.roll+' + '+e.modifier+' vs '+e.difficulty+(e.damageRoll?' · D'+e.damageDie+' damage roll '+e.damageRoll:'')));
       text.append(node('p',e.detail));card.append(die,text);$('performance').append(card);
     });
-    $('actions').replaceChildren();$('action-hint').textContent=battle.finished?'Performance complete':automated?'Waiting for rival':active.energy+' energy available · choose one action';
-    FSI.actions(active).forEach(id=>{const a=FSI.abilities[id],target=a.target==='self'?battle.turn:1-battle.turn;
+    $('actions').replaceChildren();$('action-hint').textContent=tossing?'Waiting for the coin':battle.finished?'Performance complete':automated?'Waiting for rival':active.energy+' energy available · choose one action';
+    if (!tossing) FSI.actions(active).forEach(id=>{const a=FSI.abilities[id],target=a.target==='self'?battle.turn:1-battle.turn;
       const b=button('',()=>take(id));b.className='ability'+(active.stats.skills.includes(id)?' signature':'');b.dataset.action=id;
       b.append(node('span',a.icon||({attack:'⚔',defend:'♜',heal:'✚',pass:'↻'}[id]),'ability-icon'),node('strong',a.name),node('p',a.description));
       const error=FSI.actionError(battle,battle.turn,id,target);
       b.append(node('small',error||a.cost+' ENERGY · '+(a.target==='enemy'?FSI.attackPreview(battle,battle.turn,id).chance+'% HIT':'SELF · GUARANTEED')));
       b.disabled=!!error||automated;b.title=error||a.description;$('actions').append(b);
     });
-    $('log').replaceChildren(...battle.log.map(text=>node('li',text)));$('log').scrollTop=$('log').scrollHeight;$('forfeit').disabled=battle.finished;
+    $('log').replaceChildren(...(tossing ? [] : battle.log.map(text=>node('li',text))));$('log').scrollTop=$('log').scrollHeight;$('forfeit').disabled=battle.finished;
     $('result').replaceChildren();
     if(battle.finished){const winner=battle.winner===null?null:battle.participants[battle.winner];
       $('result').append(node('div','✦ CURTAIN CALL ✦','eyebrow'),node('h2',winner?winner.nickname+' steals the spotlight.':'A beautifully matched duel.'),node('p',matchMode==='local'?'Both characters earned XP. Save your progress when ready.':(battle.winner===0?'60':'30')+' XP earned. Your character stays with you.'),button('Encore · rematch',start),button('Choose a new cast',()=>{battle=null;$('arena').hidden=true;refresh();$('start').focus();}),button('Save / export progress',()=>view('characters')));
@@ -283,10 +365,41 @@
     document.body.classList.toggle('dueling',!battle.finished);
   }
   function take(id) {
-    if (!battle || battle.finished) return;
+    if (!battle || battle.finished || scene) return;
     const target =
       FSI.abilities[id].target === "self" ? battle.turn : 1 - battle.turn;
-    battle = FSI.act(battle, battle.turn, id, target, Math.random);
+    const next = FSI.act(battle, battle.turn, id, target, Math.random);
+    if (!motionEnabled()) {
+      finishTurn(next);
+      return;
+    }
+
+    const event = next.events.at(-1);
+    const attacking = event.roll !== null;
+    const duration = attacking ? paced(1480, 480) : paced(760, 260);
+    const current = playScene(duration, () => finishTurn(next));
+    const stage = node("div", undefined, "combat-scene");
+    const text = node("div");
+    text.append(
+      node("small", battle.participants[event.actor].nickname),
+      node("strong", attacking ? `${event.name} · Rolling D20…` : event.name),
+    );
+    stage.append(text);
+    if (attacking) {
+      const die = node("canvas", undefined, "rolling-die");
+      die.setAttribute("aria-hidden", "true");
+      current.stopAnimation = FSI.animateD20(die, event.roll, duration * 0.88);
+      if (current.stopAnimation) stage.prepend(die);
+    }
+    const actor = $("combatants").children[event.actor];
+    actor.classList.remove("impact");
+    actor.classList.add(attacking && !$("fast-speed").checked ? "fighter-lunge" : "fighter-cast");
+    actor.style.setProperty("--lunge", event.actor === 0 ? "11px" : "-11px");
+    $("performance").replaceChildren(stage);
+    $("action-hint").textContent = attacking ? "Rolling D20…" : "Resolving move…";
+  }
+  function finishTurn(next) {
+    battle = next;
     if (battle.finished) {
       seats.forEach((index, seat) => {
         if (matchMode === "local" || seat === 0)
@@ -301,18 +414,20 @@
     scheduleAI();
   }
   function scheduleAI() {
-    clearTimeout(timer);
+    clearTimeout(aiTimer);
+    aiTimer = null;
     if (
       battle &&
       !battle.finished &&
       matchMode !== "local" &&
       battle.turn === 1
     )
-      timer = setTimeout(
-        safe(() =>
-          take(matchMode === "training" ? "pass" : FSI.aiAction(battle)),
-        ),
-        1250,
+      aiTimer = setTimeout(
+        safe(() => {
+          aiTimer = null;
+          take(matchMode === "training" ? "pass" : FSI.aiAction(battle));
+        }),
+        paced(1050, 425),
       );
   }
   function start() {
@@ -326,21 +441,45 @@
       "Playing without reader. Changes to tags cannot affect this battle.",
     );
     refresh();
-    renderBattle();
-    scheduleAI();
+    if (motionEnabled()) {
+      renderBattle(true);
+      playScene(paced(1680, 600), () => {
+        renderBattle();
+        scheduleAI();
+      });
+      const opening = node("div", undefined, "opening-coin opening-coin-spinning");
+      opening.append(coinVisual(battle.openingCoin, true), node("strong", "Flipping the coin…"));
+      $("performance").replaceChildren(opening);
+    } else {
+      renderBattle();
+      scheduleAI();
+    }
     $("arena").scrollIntoView({ block: "start" });
     $("arena").focus({preventScroll:true});
   }
   $("start").onclick = safe(start);
   $("forfeit").onclick = () => {
     if (!confirm("Abandon this match? No XP will be awarded.")) return;
-    clearTimeout(timer);
+    clearTimeout(aiTimer);
+    aiTimer = null;
+    cancelScene();
     battle = null;
     document.body.classList.remove("dueling");
     $("arena").hidden = true;
     refresh();
     notice("Match abandoned. Existing pending progression retained.");
   };
+  for (const id of ["setup-fast-speed", "fast-speed"]) {
+    $(id).onchange = () => {
+      const fast = $(id).checked;
+      $("setup-fast-speed").checked = fast;
+      $("fast-speed").checked = fast;
+      $("arena").classList.toggle("fast-duel", fast);
+    };
+  }
+  reducedMotion.addEventListener?.("change", () => {
+    if (!motionEnabled()) scene?.finish();
+  });
   $("definition").replaceChildren(
     ...FSI.definitions.map((d) => {
       const o = node("option", d.name);
@@ -421,11 +560,34 @@
     status();
     notice("Tag removed. Loaded characters remain playable.");
   };
-  $("scan").onclick = safe(() => {
+  function showPortal(state, message) {
+    $("portal-stage").dataset.state = state;
+    $("portal-message").textContent = message;
+  }
+  async function portalAction(state, prompt, operation) {
+    if (portalBusy) return;
+    portalBusy = true;
+    showPortal(state, prompt);
+    status();
+    try {
+      const message = await operation();
+      showPortal("success", message);
+      notice(message);
+    } catch (error) {
+      showPortal("error", error.message);
+      notice(error.message);
+    } finally {
+      portalBusy = false;
+      status();
+    }
+  }
+  function requireScanWindow() {
     if (battle && !battle.finished)
       throw Error("Finish the match before switching loaded characters");
-    const w = FSI.readOnce(reader),
-      i = company.findIndex((c) => c.value.instanceId === w.value.instanceId);
+  }
+  function loadPortalCharacter(w) {
+    requireScanWindow();
+    const i = company.findIndex(c => c.value.instanceId === w.value.instanceId);
     if (i >= 0) {
       if (company[i].dirty)
         throw Error(
@@ -434,10 +596,52 @@
       company[i] = w;
     } else company.push(w);
     refresh();
-    notice("Loaded — you can remove your character now.");
+    return "Loaded — you can remove your character now. " + w.value.nickname + " is ready to play.";
+  }
+  const scannedCharacter = (save, source) => Object.assign(FSI.loadCharacter(save), { source });
+  $("portal-characters").onclick = () => view("characters");
+  $("scan").onclick = () => portalAction("reading", "Reading the presented tag…", () => {
+    requireScanWindow();
+    return loadPortalCharacter(FSI.readOnce(reader));
+  });
+  $("simulate-scan").onclick = () => portalAction("reading", "Opening the simulated portal…", () => {
+    requireScanWindow();
+    reader.connect();
+    reader.present(tags[Number($("tag").value)]);
+    try {
+      return loadPortalCharacter(FSI.readOnce(reader));
+    } finally {
+      reader.remove();
+      presented = -1;
+    }
+  });
+  $("phone-scan").onclick = () => portalAction("reading", "Hold a character tag against your phone.", async () => {
+    requireScanWindow();
+    phoneScan = new AbortController();
+    status();
+    try {
+      const save = await FSI.scanPhone(phoneScan.signal);
+      return loadPortalCharacter(scannedCharacter(save, "phone"));
+    } finally {
+      phoneScan = null;
+    }
+  });
+  $("cancel-phone").onclick = () => phoneScan?.abort();
+  $("usb-connect").onclick = () => portalAction("reading", "Choose your portal in the browser’s USB picker.", async () => {
+    await usb.connect();
+    return "USB portal connected. Scan a character when ready.";
+  });
+  $("usb-scan").onclick = () => portalAction("reading", "Hold a character tag at the USB portal.", async () => {
+    requireScanWindow();
+    return loadPortalCharacter(scannedCharacter(await usb.read(), "usb"));
+  });
+  $("usb-disconnect").onclick = () => portalAction("ready", "Disconnecting the USB portal…", async () => {
+    await usb.disconnect();
+    return "USB portal disconnected. Loaded characters remain playable.";
   });
   $("effects").onchange = () => {
     document.body.classList.toggle("no-motion", !$("effects").checked);
+    if (!motionEnabled()) scene?.finish();
     document.querySelectorAll(".card").forEach((c) => (c.style.transform = ""));
   };
   window.addEventListener("beforeunload", (e) => {
