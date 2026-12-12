@@ -21,7 +21,7 @@ Syntax checks passed for UI, engine, characters and reader. `npm test`/`npm run 
 
 Browser automation was attempted. Chrome was unavailable through the browser tool, and the available in-app browser rejected the local `file:` URL under its security policy. No UI render, browser interaction or physical hardware test is claimed. No alternative route bypassing that policy was used.
 
-- [ ] Open index.html in Chrome/Edge; confirm no startup errors and complete an AI match.
+- [ ] Open the repository’s `fools-stage-instant.html` in Chrome/Edge, confirm no startup errors, and complete an AI match.
 - [ ] Complete local match; both gain XP; rematch does not duplicate prior reward.
 - [ ] Export/download/import into a fresh page; explicit local save/load/delete.
 - [ ] Simulated scan, remove, disconnect, duel, reconnect, matching-tag save.

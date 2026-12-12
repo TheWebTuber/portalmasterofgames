@@ -8,7 +8,7 @@ Three signature abilities per character, blank artwork frames, a theater battle 
 
 ## Play
 
-Open `index.html` in a modern desktop browser. There are no packages to install, remote assets, accounts, API keys, build step or services. Keep the `src` folder beside the HTML file. The game uses classic scripts so its entry point can be opened directly from disk. Browser file-origin storage behavior varies; JSON export is the portable backup path. Browser execution still needs the manual verification below.
+Open [Fool’s Stage Instant](https://pmog.creatorpromote.com/fools-stage-instant) online or open `../fools-stage-instant.html` directly from the repository. Keep the `fools-stage-instant-support` folder beside the HTML file. The game uses classic scripts and needs no install or build step. Browser storage behavior varies when opening the file directly. Export JSON to keep a portable backup.
 
 1. Select two distinct characters in **The stage**.
 2. Choose AI, passive training, or two-player local mode and **Raise the curtain**.
