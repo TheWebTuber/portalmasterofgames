@@ -146,6 +146,15 @@
               </div>
             </fieldset>
             <fieldset>
+              <legend>Play mode</legend>
+              <div class="segments prices">
+                <label><input type="radio" name="mode" value="" checked />Any</label>
+                <label><input type="radio" name="mode" value="Solo" />Solo</label>
+                <label><input type="radio" name="mode" value="Co-op" />Co-op</label>
+                <label><input type="radio" name="mode" value="PvP" />PvP</label>
+              </div>
+            </fieldset>
+            <fieldset>
               <legend>Price</legend>
               <div class="segments prices">
                 <label><input type="radio" name="price" value="" checked />All prices</label>
@@ -199,6 +208,7 @@
           <div class="eyebrow" id="game-genre"></div>
           <h2 id="game-title"></h2>
           <p id="about"></p>
+          <p><strong id="game-modes"></strong><br /><span id="mode-note"></span></p>
           <div class="actions">
             <a class="button watch" id="game-video" target="_blank" rel="noopener">Watch gameplay</a>
             <a class="external" target="_blank" rel="noopener"></a>

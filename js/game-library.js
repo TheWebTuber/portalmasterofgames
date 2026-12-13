@@ -32,6 +32,8 @@
     find("#game-genre").textContent = [game.genre, game.price, game.steam && "Steam library", game.played && "Played"]
       .filter(Boolean).join(" · ");
     find("#about").textContent = game.about;
+    find("#game-modes").textContent = game.modes.join(" · ");
+    find("#mode-note").textContent = game.modeNote || "";
     gameplay(find("#game-video"), game);
     const external = find(".external");
     external.href = game.site || "https://store.steampowered.com/app/" + game.id + "/";
@@ -119,11 +121,13 @@
     const term = normalize(query.value);
     const group = filters.get("collection");
     const status = filters.get("status");
+    const mode = filters.get("mode");
     const genres = filters.getAll("genre");
     const price = filters.get("price");
     return ({ game, key }) => key.includes(term)
       && (!group || game.steam)
       && (!status || Boolean(game.played) === (status === "played"))
+      && (!mode || game.modes.includes(mode))
       && (!price || game.price === price)
       && (!genres.length || genres.includes(game.genre))
       && (!filters.has("videos") || game.video);
@@ -138,7 +142,7 @@
     }
     const group = applied.get("collection");
     const filtered = query.value.trim() || applied.get("status") || applied.has("genre")
-      || applied.get("price") || applied.has("videos");
+      || applied.get("mode") || applied.get("price") || applied.has("videos");
     extras.hidden = Boolean(filtered);
     find("#count").textContent = filtered
       ? count + " of " + cards.length + " games"
