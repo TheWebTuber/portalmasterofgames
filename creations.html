@@ -9,7 +9,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Canonical -->
-    <link rel="canonical" href="https://pmog.creatorpromote.com/creations/" />
+    <link rel="canonical" href="https://pmog.creatorpromote.com/creations" />
     <!-- Favicon -->
     <link rel="shortcut icon" href="/logo.png" />
     <link rel="icon" type="image/x-icon" href="/logo.png" />
@@ -18,14 +18,14 @@
     <!-- Description -->
     <meta
       name="description"
-      content="Explore websites, Minecraft server hosting, The Fool’s Stage books, merch, artwork, and GIFs by Portal Master Of Games."
+      content="Explore my creator websites, software, games, Minecraft hosting, books, merch, artwork and GIFs."
     />
     <!-- Styles -->
     <!-- Open Graph (Discord, WhatsApp, etc) -->
     <meta property="og:title" content="Portal Master Of Games | Creations" />
     <meta
       property="og:description"
-      content="Explore websites, Minecraft server hosting, The Fool’s Stage books, merch, artwork, and GIFs by Portal Master Of Games."
+      content="Explore my creator websites, software, games, Minecraft hosting, books, merch, artwork and GIFs."
     />
     <meta
       property="og:image"
@@ -33,7 +33,7 @@
     />
     <meta
       property="og:url"
-      content="https://pmog.creatorpromote.com/creations/"
+      content="https://pmog.creatorpromote.com/creations"
     />
     <meta property="og:type" content="website" />
     <!-- Twitter (optional but nice) -->
@@ -41,7 +41,7 @@
     <meta name="twitter:title" content="Portal Master Of Games | Creations" />
     <meta
       name="twitter:description"
-      content="Explore websites, Minecraft server hosting, The Fool’s Stage books, merch, artwork, and GIFs by Portal Master Of Games."
+      content="Explore my creator websites, software, games, Minecraft hosting, books, merch, artwork and GIFs."
     />
     <meta
       name="twitter:image"
@@ -50,7 +50,7 @@
     <meta name="theme-color" content="#0a090c" />
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="stylesheet" href="/css/site.css" />
-    <link rel="stylesheet" href="/css/creations.css?v=4" />
+    <link rel="stylesheet" href="/css/creations.css?v=7" />
   </head>
   <body class="page-creations">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -101,8 +101,7 @@
         <p class="creations-eyebrow">Made by PMOG</p>
         <h1 class="page-title">My Creations</h1>
         <p class="page-intro">
-          Websites, server hosting, books, merch, art, and GIFs. Some personal,
-          some made for friends and clients.
+          Explore my creator websites, software, games, Minecraft hosting, books, merch, artwork and GIFs.
         </p>
       </div>
       <section class="creations-workspace" aria-label="Explore my projects">
@@ -136,6 +135,30 @@
             tabindex="-1"
           >
             Websites
+          </button>
+          <button
+            type="button"
+            id="tab-software"
+            class="creation-tab"
+            role="tab"
+            data-category="software"
+            aria-selected="false"
+            aria-controls="projects-panel"
+            tabindex="-1"
+          >
+            Software
+          </button>
+          <button
+            type="button"
+            id="tab-games"
+            class="creation-tab"
+            role="tab"
+            data-category="games"
+            aria-selected="false"
+            aria-controls="projects-panel"
+            tabindex="-1"
+          >
+            Games
           </button>
           <button
             type="button"
@@ -201,7 +224,7 @@
         <div class="projects-topline">
           <h2 id="projects-heading">All creations</h2>
           <span id="project-count" class="project-count" role="status"
-            >8 projects</span
+            >30 projects</span
           >
         </div>
         <div id="projects-panel" class="projects-panel">
@@ -211,27 +234,88 @@
               data-project="pmog-site"
               data-categories="websites hosting"
               data-type="website"
-              href="https://pmog.creatorpromote.com/"
+              href="/"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">01</span>
-                <span class="project-mark">PMOG</span>
-                <span class="project-cover-label">Personal website</span>
+                <img src="/images/creations/pmog-site.jpg" alt="" width="768" height="432" decoding="async" />
               </div>
               <div class="project-info">
                 <h3>Portal Master Of Games</h3>
-                <p class="project-description">
-                  My website for gaming content, creative projects, and the
-                  community. Built and hosted as a home for everything PMOG.
-                </p>
+                <p class="project-description">My home for gaming videos, livestreams, artwork and the projects I build between streams.</p>
                 <ul class="project-tags" aria-label="Project details">
-                  <li>Website</li>
+                  <li>Personal site</li>
                   <li>Hosting</li>
-                  <li>Personal project</li>
                 </ul>
-                <span class="project-action" data-action="Visit my website"
-                  >Visit my website</span
-                >
+                <span class="project-action">Visit PMOG</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="creatorpromote"
+              data-categories="websites"
+              data-type="website"
+              href="https://creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/creatorpromote.jpg" alt="" width="768" height="432" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>CreatorPromote</h3>
+                <p class="project-description">A place for creators to request a website, explore my work and find other creators’ pages.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Web design</li>
+                  <li>Creator directory</li>
+                </ul>
+                <span class="project-action">Visit CreatorPromote</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="tiduslink"
+              data-categories="software"
+              data-type="software"
+              href="https://duffball16.com/tiduslink"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/tiduslink.jpg" alt="" width="768" height="432" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>TidusLink</h3>
+                <p class="project-description">A free Windows and Linux app that helps console players find custom Minecraft Bedrock servers on their local network.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Minecraft Bedrock</li>
+                  <li>Open source</li>
+                </ul>
+                <span class="project-action">Get TidusLink</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="orbitfx"
+              data-categories="software websites"
+              data-type="software"
+              href="https://orbitfx-studio.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/orbitfx.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>OrbitFX Studio</h3>
+                <p class="project-description">A browser studio for building stream scenes with animated cards, avatars and glowing effects.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Streaming</li>
+                  <li>Browser studio</li>
+                </ul>
+                <span class="project-action">Explore OrbitFX</span>
+                <span class="project-open-note">Opens in a new tab</span>
               </div>
             </a>
             <a
@@ -244,147 +328,475 @@
               rel="noopener noreferrer"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">02</span>
-                <span class="project-mark">DB16</span>
-                <span class="project-cover-label">Website &amp; hosting</span>
+                <img src="/images/creations/duffball-site.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
                 <h3>Duffball16</h3>
-                <p class="project-description">
-                  A creator website I made and host for Duffball16, with pages
-                  for content, games, and community projects.
-                </p>
+                <p class="project-description">A site I built and host for Duffball16, with videos, livestreams, channel milestones and community events.</p>
                 <ul class="project-tags" aria-label="Project details">
-                  <li>Website</li>
+                  <li>Creator website</li>
                   <li>Hosting</li>
-                  <li>Client project</li>
                 </ul>
-                <span class="project-action" data-action="Visit Duffball16"
-                  >Visit Duffball16</span
-                >
+                <span class="project-action">Visit Duffball16</span>
                 <span class="project-open-note">Opens in a new tab</span>
               </div>
             </a>
             <a
               class="project-card"
-              data-project="minecraft"
-              data-categories="hosting"
-              data-type="hosting"
-              href="https://duffball16.com/games"
+              data-project="forge"
+              data-categories="software"
+              data-type="software"
+              href="/dndcharactersheet.html"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/forge.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Character Forge</h3>
+                <p class="project-description">Build a D&amp;D character, roll dice and track a campaign. Save different versions and download printable sheets.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>D&amp;D 5e</li>
+                  <li>PDF export</li>
+                </ul>
+                <span class="project-action">Build a character</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="dreamdropscrew"
+              data-categories="websites"
+              data-type="website"
+              href="https://dreamdropscrew.creatorpromote.com/"
               target="_blank"
               rel="noopener noreferrer"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">03</span>
-                <span class="project-mark">MC</span>
-                <span class="project-cover-label"
-                  >Minecraft server hosting</span
-                >
+                <img src="/images/creations/dreamdropscrew.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
-                <h3>Duffball16’s Minecraft Community</h3>
-                <p class="project-description">
-                  Minecraft server hosting for Duffball16, a friend and client.
-                  Part of the work behind keeping the community’s world online.
-                </p>
+                <h3>Dream Drops Crew</h3>
+                <p class="project-description">A shared home for the five Dreamers, with a member directory, links to individual sites and a crew emote shelf.</p>
                 <ul class="project-tags" aria-label="Project details">
-                  <li>Minecraft</li>
-                  <li>Server hosting</li>
-                  <li>Client project</li>
+                  <li>Creator directory</li>
+                  <li>Emotes</li>
                 </ul>
-                <span class="project-action" data-action="Explore the community"
-                  >Explore the community</span
-                >
+                <span class="project-action">Meet the crew</span>
                 <span class="project-open-note">Opens in a new tab</span>
               </div>
             </a>
             <a
-              class="project-card project-unlinked"
-              data-project="books"
-              data-categories="books"
-              data-type="books"
-              href="/fools-stage"
-              aria-disabled="true"
+              class="project-card"
+              data-project="crystalsdreamdrops"
+              data-categories="websites"
+              data-type="website"
+              href="https://crystalsdreamdrops.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">04</span>
-                <span class="project-mark">BOOK</span>
-                <span class="project-cover-label">Books &amp; writing</span>
+                <img src="/images/creations/crystalsdreamdrops.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Crystal’s Dream Drops</h3>
+                <p class="project-description">A garden-themed site for Crystal’s adventures, videos and collection of emotes.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>Emotes</li>
+                </ul>
+                <span class="project-action">Visit Crystal’s garden</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="salahare"
+              data-categories="websites"
+              data-type="website"
+              href="https://salahare.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/salahare.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Salahare</h3>
+                <p class="project-description">An ocean and starlight theme for Sal’s creator profile, latest livestreams and Emote Cove.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>Livestreams</li>
+                </ul>
+                <span class="project-action">Visit Salahare</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="blackjacksetzer"
+              data-categories="websites"
+              data-type="website"
+              href="https://blackjacksetzer.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/blackjacksetzer.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Blackjack Setzer</h3>
+                <p class="project-description">A card-table theme for Blackjack’s stories and streams, with a browsable Emote Vault.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>Emotes</li>
+                </ul>
+                <span class="project-action">Visit Blackjack</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="bonakvt"
+              data-categories="websites"
+              data-type="website"
+              href="https://bonakvt.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/bonakvt.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>BonakVT</h3>
+                <p class="project-description">The Fox Den brings together Bonak’s variety streams, community links and emote gallery.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>VTuber</li>
+                </ul>
+                <span class="project-action">Enter the Fox Den</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="daddydepresso"
+              data-categories="websites"
+              data-type="website"
+              href="https://daddydepresso.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/daddydepresso.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Daddy Depresso</h3>
+                <p class="project-description">A raccoon-themed home for Daddy Depresso’s tabletop adventures, gaming videos and emotes.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>Tabletop</li>
+                </ul>
+                <span class="project-action">Visit Daddy Depresso</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="thedocrot"
+              data-categories="websites"
+              data-type="website"
+              href="https://thedocrot.creatorpromote.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/thedocrot.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Thedocrot</h3>
+                <p class="project-description">A channel hub where fans can filter football and horror videos, catch stream replays and follow milestones.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>Gaming</li>
+                </ul>
+                <span class="project-action">Visit Thedocrot</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="gaminthunder"
+              data-categories="websites"
+              data-type="website"
+              href="https://creatorpromote.com/gaminthunder/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/gaminthunder.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Gamin Thunder</h3>
+                <p class="project-description">A profile and links page connecting Gamin Thunder’s gaming and anime channels with the Discord community.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Creator website</li>
+                  <li>Social links</li>
+                </ul>
+                <span class="project-action">Visit Gamin Thunder</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="instant"
+              data-categories="games"
+              data-type="games"
+              href="/fools-stage-instant"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/instant.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Fool’s Stage Instant</h3>
+                <p class="project-description">Choose a cast and play a digital duel against a friend or the computer. Training mode lets you try out your moves.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Browser game</li>
+                  <li>Local multiplayer</li>
+                </ul>
+                <span class="project-action">Play a duel</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="pack"
+              data-categories="games art"
+              data-type="games"
+              href="/pack"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/pack.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>The Wolf’s Deck</h3>
+                <p class="project-description">A spiral of wolf cards and three little games. Guess the suit, play higher or lower, or draw a fortune.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Card arcade</li>
+                  <li>Emote art</li>
+                </ul>
+                <span class="project-action">Play the card games</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="avatars"
+              data-categories="art software"
+              data-type="art"
+              href="/avatars.html"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/avatars.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Avatar Gallery</h3>
+                <p class="project-description">Switch between my VRoid models, rotate the camera and try standing, sitting or hands on hips.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Interactive 3D</li>
+                  <li>VRoid</li>
+                </ul>
+                <span class="project-action">Open the gallery</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="books"
+              data-categories="books websites"
+              data-type="books"
+              href="/fools-stage"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/books.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
                 <h3>The Fool’s Stage</h3>
-                <p class="project-description">
-                  My Fool’s Stage books and the website built around them. A
-                  place for the writing I create alongside my other projects.
-                </p>
+                <p class="project-description">The library I built for my books. Browse the shelves, meet the authors and choose a story to read.</p>
                 <ul class="project-tags" aria-label="Project details">
                   <li>Books</li>
                   <li>Writing</li>
-                  <li>Personal project</li>
                 </ul>
-                <span class="project-action" data-action="Explore the books"
-                  >Explore the books</span
-                >
+                <span class="project-action">Explore the books</span>
               </div>
             </a>
             <a
-              class="project-card project-unlinked"
+              class="project-card"
               data-project="merch"
-              data-categories="merch"
+              data-categories="merch art"
               data-type="merch"
-              href="/merch"
-              aria-disabled="true"
+              href="/merch/"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">05</span>
-                <span class="project-mark">MERCH</span>
-                <span class="project-cover-label">Merch &amp; design</span>
+                <img src="/images/creations/merch.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
                 <h3>Merch from My Artwork</h3>
-                <p class="project-description">
-                  Merch I designed using my own artwork, taking something I drew
-                  and turning it into something you can hold or wear.
-                </p>
+                <p class="project-description">My studio shop, where drawings and character designs become things you can wear or keep.</p>
                 <ul class="project-tags" aria-label="Project details">
-                  <li>Original artwork</li>
                   <li>Merch</li>
-                  <li>Design</li>
+                  <li>Original artwork</li>
                 </ul>
-                <span class="project-action" data-action="See the merch"
-                  >See the merch</span
-                >
+                <span class="project-action">Visit the shop</span>
               </div>
             </a>
             <a
-              class="project-card project-unlinked"
+              class="project-card"
               data-project="art"
               data-categories="art"
               data-type="art"
               href="/art"
-              aria-disabled="true"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">06</span>
-                <span class="project-mark">ART</span>
-                <span class="project-cover-label"
-                  >Artwork &amp; illustration</span
-                >
+                <img src="/images/creations/art.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
                 <h3>My Artwork</h3>
-                <p class="project-description">
-                  Drawings and artwork I make alongside my websites, books, and
-                  other creative projects.
-                </p>
+                <p class="project-description">Explore Downside Of Knowledge, an interactive character card made from separate layers of my artwork.</p>
                 <ul class="project-tags" aria-label="Project details">
-                  <li>Art</li>
                   <li>Illustration</li>
-                  <li>Personal work</li>
+                  <li>3D hover card</li>
                 </ul>
-                <span class="project-action" data-action="View my artwork"
-                  >Explore the artworks</span
-                >
+                <span class="project-action">View the artwork</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="crew-gifs"
+              data-categories="gifs art"
+              data-type="gifs"
+              href="https://dreamdropscrew.creatorpromote.com/emotes.html#gallery"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <div class="reaction-preview crew-preview">
+                  <img src="/images/creations/crystal-reaction.gif" alt="" loading="lazy" decoding="async" />
+                  <img src="/images/creations/sal-reaction.gif" alt="" loading="lazy" decoding="async" />
+                  <img src="/images/creations/blackjack-reaction.gif" alt="" loading="lazy" decoding="async" />
+                  <img src="/images/creations/daddy-reaction.gif" alt="" loading="lazy" decoding="async" />
+                  <img src="/gifs/@PMOG(PortalMasterOfGames)_Draw%20(Angry)_2026-11-07-12-21-39.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/dreamdropscrew.jpg" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Dream Drops Crew GIFs</h3>
+                <p class="project-description">I personalized these animated reactions for the Dream Drops Crew. Browse all five sets together or filter by creator.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>All five sets</li>
+                  <li>Animated GIFs</li>
+                </ul>
+                <span class="project-action">Browse the crew collection</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="crystal-gifs"
+              data-categories="gifs art"
+              data-type="gifs"
+              href="https://crystalsdreamdrops.creatorpromote.com/emotes"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <div class="reaction-preview">
+                  <img src="/images/creations/crystal-reaction.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/crystalsdreamdrops.jpg" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Crystal’s GIFs</h3>
+                <p class="project-description">I made Crystal’s reactions for her Emote Garden, from offering a rose to cheering someone on.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Crystal’s Dream Drops</li>
+                  <li>Animated GIFs</li>
+                </ul>
+                <span class="project-action">Visit Crystal’s Emote Garden</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="sal-gifs"
+              data-categories="gifs art"
+              data-type="gifs"
+              href="https://salahare.creatorpromote.com/emotes.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <div class="reaction-preview">
+                  <img src="/images/creations/sal-reaction.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/salahare.jpg" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>SalaHare’s GIFs</h3>
+                <p class="project-description">I made Sal’s avatar cheer, wink and reach for popcorn when the chat gets dramatic.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>SalaHare</li>
+                  <li>Animated GIFs</li>
+                </ul>
+                <span class="project-action">Visit Sal’s Emote Cove</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="blackjack-gifs"
+              data-categories="gifs art"
+              data-type="gifs"
+              href="https://blackjacksetzer.creatorpromote.com/emotes"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <div class="reaction-preview">
+                  <img src="/images/creations/blackjack-reaction.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/blackjacksetzer.jpg" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Blackjack Setzer’s GIFs</h3>
+                <p class="project-description">I animated Blackjack’s fox for everything from a sudden scare to a victory dance.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Blackjack Setzer</li>
+                  <li>Animated GIFs</li>
+                </ul>
+                <span class="project-action">Open Blackjack’s Emote Vault</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="daddy-gifs"
+              data-categories="gifs art"
+              data-type="gifs"
+              href="https://daddydepresso.creatorpromote.com/emotes.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <div class="reaction-preview">
+                  <img src="/images/creations/daddy-reaction.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/daddydepresso.jpg" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Daddy Depresso’s GIFs</h3>
+                <p class="project-description">I made a set of raccoon reactions for Daddy Depresso, including a soda shake and some very annoyed typing.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Daddy Depresso</li>
+                  <li>Animated GIFs</li>
+                </ul>
+                <span class="project-action">Browse Daddy Depresso’s GIFs</span>
+                <span class="project-open-note">Opens in a new tab</span>
               </div>
             </a>
             <a
@@ -395,39 +807,114 @@
               href="/gifs"
             >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">07</span>
-                <span class="project-mark">GIF</span>
-                <span class="project-cover-label"
-                  >Animations &amp; reactions</span
-                >
+                <div class="reaction-preview">
+                  <img src="/gifs/@PMOG(PortalMasterOfGames)_Draw%20(Angry)_2026-11-07-12-21-39.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/gifs.jpg" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
                 <h3>My GIF Collection</h3>
-                <p class="project-description">
-                  GIFs featuring my model, ready to browse and share. The full
-                  collection has its own page, with copyable links for your
-                  chats.
-                </p>
+                <p class="project-description">These are my own versions of the crew reactions, featuring my wolf avatar. Copy a GIF link to share it in chat.</p>
                 <ul class="project-tags" aria-label="Project details">
-                  <li>GIFs</li>
-                  <li>Animations</li>
-                  <li>Shareable</li>
+                  <li>PMOG</li>
+                  <li>Animated GIFs</li>
                 </ul>
-                <span class="project-action" data-action="Browse the GIFs"
-                  >Browse the GIFs</span
-                >
+                <span class="project-action">Browse my GIFs</span>
               </div>
             </a>
-            <a class="project-card" data-project="avatars" data-categories="art" data-type="art" href="/avatars.html">
+            <a
+              class="project-card"
+              data-project="bonak-gifs"
+              data-categories="gifs art"
+              data-type="gifs"
+              href="https://bonakvt.creatorpromote.com/emotes"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <div class="project-cover" aria-hidden="true">
-                <span class="project-number">08</span>
-                <span class="project-mark">3D</span>
-                <span class="project-cover-label">VRoid models</span>
+                <div class="reaction-preview">
+                  <img src="/images/creations/bonak-reaction.gif" alt="" loading="lazy" decoding="async" />
+                </div>
+                <img class="reaction-still" src="/images/creations/bonakvt.jpg" alt="" loading="lazy" decoding="async" />
               </div>
               <div class="project-info">
-                <h3>Avatar Gallery</h3>
-                <p class="project-description">View my avatars in 3D, turn them around, and try different poses.</p>
-                <span class="project-action" data-action="Open gallery">Open gallery</span>
+                <h3>BonakVT’s Emote GIFs</h3>
+                <p class="project-description">I animated Bonak’s fox for the Fox Den, from a quick wink to a full-on dance break.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>BonakVT</li>
+                  <li>Animated GIFs</li>
+                </ul>
+                <span class="project-action">Browse Bonak’s emotes</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="minecraft"
+              data-categories="hosting"
+              data-type="hosting"
+              href="https://duffball16.com/minecraft"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/minecraft.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Duffball16’s Minecraft Community</h3>
+                <p class="project-description">I host Duffball16’s community Minecraft server. The server page explains how Java and Bedrock players can join.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Minecraft</li>
+                  <li>Server hosting</li>
+                </ul>
+                <span class="project-action">Explore the SMP</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="duffball-games"
+              data-categories="websites"
+              data-type="website"
+              href="https://duffball16.com/games"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/duffball-games.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Duffball16 Community Hub</h3>
+                <p class="project-description">A guide to Duffball16’s multiplayer events, from the Minecraft community to Rocket League tournaments.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Community page</li>
+                  <li>Gaming</li>
+                </ul>
+                <span class="project-action">Explore the hub</span>
+                <span class="project-open-note">Opens in a new tab</span>
+              </div>
+            </a>
+            <a
+              class="project-card"
+              data-project="tourney"
+              data-categories="websites"
+              data-type="website"
+              href="https://duffball16.com/duffinetourney"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div class="project-cover" aria-hidden="true">
+                <img src="/images/creations/tourney.jpg" alt="" width="768" height="432" loading="lazy" decoding="async" />
+              </div>
+              <div class="project-info">
+                <h3>Duffine Tourneys</h3>
+                <p class="project-description">A tournament archive with a timeline of Rocket League events, past winners and a searchable hall of titles.</p>
+                <ul class="project-tags" aria-label="Project details">
+                  <li>Rocket League</li>
+                  <li>Event history</li>
+                </ul>
+                <span class="project-action">Browse the archive</span>
+                <span class="project-open-note">Opens in a new tab</span>
               </div>
             </a>
           </div>
@@ -439,7 +926,7 @@
         </noscript>
       </section>
     </main>
-    <script src="/js/creations.js" defer></script>
+    <script src="/js/creations.js?v=6" defer></script>
     <script src="/js/site.js" defer></script>
     <footer class="site-footer">
       <a href="/">Portal Master Of Games</a>

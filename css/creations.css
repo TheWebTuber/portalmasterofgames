@@ -88,6 +88,14 @@
   border-radius: var(--radius);
   background: var(--panel);
 }
+.project-card[data-type="software"] {
+  --project-accent: #8adbd6;
+  --cover-bg: #12282c;
+}
+.project-card[data-type="games"] {
+  --project-accent: #d3b0ff;
+  --cover-bg: #251c32;
+}
 .project-card[data-type="hosting"] {
   --project-accent: #b5d4a1;
   --cover-bg: #19221a;
@@ -114,19 +122,12 @@
   gap: .5rem;
   width: 100%;
   aspect-ratio: 16 / 9;
-  padding: 1.25rem;
+  padding: 0;
   border-radius: 17px 17px 0 0;
   border-bottom: 1px solid var(--line);
   background: var(--cover-bg);
   color: var(--project-accent);
   overflow: hidden;
-}
-.project-number {
-  position: absolute;
-  top: .9rem;
-  left: 1.1rem;
-  font-size: .75rem;
-  font-weight: 600;
 }
 .project-mark {
   font-size: clamp(2.1rem, 5vw, 3.25rem);
@@ -139,13 +140,47 @@
   font-size: .8rem;
   font-weight: 500;
 }
-/* Optional future cover images keep the same space regardless of dimensions. */
 .project-cover > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+}
+.reaction-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, var(--reaction-glow, #4a3364), #16121c 85%);
+}
+[data-project="crystal-gifs"] { --reaction-glow: #723d54; }
+[data-project="sal-gifs"] { --reaction-glow: #164b69; }
+[data-project="blackjack-gifs"] { --reaction-glow: #654624; }
+[data-project="daddy-gifs"] { --reaction-glow: #365447; }
+.reaction-preview img {
+  width: 100%;
+  height: 94%;
   object-fit: contain;
+}
+.crew-preview {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.crew-preview img {
+  width: 31%;
+  height: 49%;
+}
+.crew-preview img:nth-child(n + 4) {
+  margin-top: -3%;
+}
+.project-cover > .reaction-still {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction-preview { display: none; }
+  .project-cover > .reaction-still { display: block; }
 }
 .project-info {
   display: flex;
@@ -206,13 +241,21 @@
     text-underline-offset: 4px;
   }
 }
+@media (max-width: 960px) {
+  .creation-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .25rem;
+  }
+  .creation-tab {
+    min-height: 44px;
+    padding: .5rem .15rem;
+    font-size: .875rem;
+  }
+}
 @media (max-width: 600px) {
   .creations-heading {
     margin-top: 2.5rem;
-  }
-  .creation-tab {
-    flex-grow: 0;
-    padding-inline: 1rem;
   }
   .project-info {
     padding: 1.25rem;

@@ -22,7 +22,7 @@
       if (!card.hidden) visible += 1;
     });
     heading.textContent = category === "all" ? "All creations" : tab.textContent;
-    count.textContent = `${visible} ${visible === 1 ? "collection" : "collections"}`;
+    count.textContent = `${visible} ${visible === 1 ? "project" : "projects"}`;
     panel.setAttribute("aria-labelledby", tab.id);
   }
 
