@@ -37,19 +37,19 @@ const gameCatalog = [
     about: "A crew of tiny cats has a big job. Gather supplies before dark, feed the campfire and defend the wagon when the forest wakes up. At each fork, choose between stocking up and taking a risk for better rewards."
   },
   {
-    id: "rocket-league", price: "Free", title: "Rocket League", genre: "Sports", aliases: "RL rocket leuge",
+    id: "rocket-league", price: "Free", played: true, title: "Rocket League", genre: "Sports", aliases: "RL rocket leuge",
     site: "https://www.rocketleague.com/en",
     intro: "Play football with rocket-powered cars and a giant ball.",
     about: "A five-minute match starts with a race to the centre circle. Pick up boost, drive up the walls and fly across the pitch for a last-second save. If the ball is still in the air at zero, there’s time for one more goal."
   },
   {
-    id: "zzz", price: "Free", title: "Zenless Zone Zero", genre: "RPG", aliases: "ZZZ",
+    id: "zzz", price: "Free", played: true, title: "Zenless Zone Zero", genre: "RPG", aliases: "ZZZ",
     site: "https://zenless.hoyoverse.com/en-us/",
     intro: "Run a video store and guide Agents through the Hollows.",
     about: "In New Eridu, siblings Belle and Wise lead a double life as the Proxy known as Phaethon. Get to know the city’s factions between missions, then swap between Agents to dodge, stun enemies and chain attacks."
   },
   {
-    id: "wuwa", price: "Free", title: "Wuthering Waves", genre: "RPG", aliases: "WuWa", steam: true,
+    id: "wuwa", price: "Free", played: true, title: "Wuthering Waves", genre: "RPG", aliases: "WuWa", steam: true,
     site: "https://wutheringwaves.kurogames.com/en/",
     intro: "Explore Solaris-3 as Rover and collect Echoes of defeated foes.",
     about: "Rover wakes up with missing memories in a world reshaped by the Lament. Run up cliffs, glide across valleys and build a team of Resonators. Each Echo lets you borrow an ability from a creature you’ve fought."
@@ -112,17 +112,12 @@ const gameCatalog = [
     about: "A group of cats has missions to complete, but some players are secretly sabotaging the team. Compare stories, watch who disappears and decide whose innocent act is a little too convincing."
   },
   {
-    id: 2870840, price: "Free", steam: true, played: true, title: "Ale & Tale Tavern: First Pints", genre: "Simulation", video: "XlM7zwQojlA",
-    intro: "Turn a run-down fantasy tavern into a busy local haunt.",
-    about: "This opening slice of Ale & Tale Tavern puts you behind the counter. Gather ingredients, cook orders and keep the tables clean. Friends can divide up the work as customers start piling in."
-  },
-  {
     id: 2835570, price: "Paid", steam: true, played: true, title: "Buckshot Roulette", genre: "Horror",
     intro: "A tense game of odds across the table from the Dealer.",
     about: "Under the lights of an underground club, you face a masked opponent in a series of short rounds. Limited information and strange items turn each decision into a gamble."
   },
   {
-    id: 442070, price: "Paid", steam: true, played: true, title: "Drawful 2", genre: "Party",
+    id: 442070, price: "Paid", steam: true, title: "Drawful 2", genre: "Party",
     intro: "Sketch an odd prompt and fool friends with fake captions.",
     about: "Draw on your phone, then try to explain everyone else’s artwork. Your caption goes into a pile with the real prompt. Earn points when someone picks your answer or when you spot the original."
   },
@@ -137,7 +132,7 @@ const gameCatalog = [
     about: "Two people get the same strange prompt and type their best punchline. Everyone else votes for a favorite. This multilingual edition brings a different set of jokes to each language."
   },
   {
-    id: 657730, price: "Unavailable", steam: true, played: true, title: "Wolflord: Werewolf Online", genre: "Party",
+    id: 657730, price: "Unavailable", steam: true, title: "Wolflord: Werewolf Online", genre: "Party",
     intro: "Read the room and uncover the village’s hidden monsters.",
     about: "When night falls, players use their secret abilities. By day, the village compares clues and votes on whom to banish. A convincing story can be just as useful as a special power."
   },
@@ -160,7 +155,7 @@ const gameCatalog = [
   {
     id: 2683150, price: "Paid", steam: true, title: "Ale & Tale Tavern", genre: "Simulation",
     intro: "Run a fantasy inn with friends and explore beyond the bar.",
-    about: "The full game expands the tavern from First Pints into a home base for adventures. Fish, grow ingredients and take on quests before heading back to cook dinner for a room full of hungry guests."
+    about: "Your tavern doubles as a home base for adventures. Fish, grow ingredients and take on quests before heading back to cook dinner for a room full of hungry guests."
   },
   {
     id: 949200, price: "Paid", steam: true, title: "Ambition: A Minuet in Power", genre: "Adventure",

@@ -118,10 +118,12 @@
   function matches(filters) {
     const term = normalize(query.value);
     const group = filters.get("collection");
+    const status = filters.get("status");
     const genres = filters.getAll("genre");
     const price = filters.get("price");
     return ({ game, key }) => key.includes(term)
-      && (!group || game[group])
+      && (!group || game.steam)
+      && (!status || Boolean(game.played) === (status === "played"))
       && (!price || game.price === price)
       && (!genres.length || genres.includes(game.genre))
       && (!filters.has("videos") || game.video);
@@ -135,13 +137,14 @@
       if (!item.card.hidden) count++;
     }
     const group = applied.get("collection");
-    const filtered = query.value.trim() || applied.has("genre") || applied.get("price") || applied.has("videos");
-    extras.hidden = filtered || group === "played";
+    const filtered = query.value.trim() || applied.get("status") || applied.has("genre")
+      || applied.get("price") || applied.has("videos");
+    extras.hidden = Boolean(filtered);
     find("#count").textContent = filtered
       ? count + " of " + cards.length + " games"
       : group === "steam"
         ? count + " games · " + extras.querySelectorAll("li").length + " extras below"
-        : group === "played" ? count + " games I’ve played" : count + " games I own or have played";
+        : count + " games I own or have played";
     find("#empty").hidden = count > 0;
   }
 
