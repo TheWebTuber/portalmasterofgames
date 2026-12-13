@@ -99,26 +99,69 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
             <input id="query" type="search" aria-label="Search games" placeholder="Search games…" />
           </label>
-          <select id="collection" aria-label="Collection">
-            <option value="">All games</option>
-            <option value="steam">Steam library</option>
-            <option value="played">Played</option>
-          </select>
-          <select id="genre" aria-label="Genre"><option value="">All genres</option></select>
-          <select id="price" aria-label="Price">
-            <option value="">All prices</option>
-            <option value="Free">Free to play</option>
-            <option value="Paid">Paid</option>
-            <option value="Unavailable">Unavailable</option>
-          </select>
-          <select id="sort" aria-label="Sort games">
-            <option value="">Featured</option>
-            <option value="az">A–Z</option>
-            <option value="za">Z–A</option>
-          </select>
-          <button type="button" class="video-only" aria-pressed="false">On my channel</button>
+          <button type="button" id="open-filters" aria-haspopup="dialog" aria-controls="filters">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/>
+              <circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+            </svg>
+            <span>Filters<span class="sort-label"> &amp; sort</span></span>
+            <span id="filter-count" hidden></span>
+          </button>
         </search>
+        <div id="active-filters" role="group" aria-label="Active filters" hidden>
+          <div id="choices"></div>
+          <button type="button" id="clear-filters">Clear all</button>
+        </div>
       </div>
+      <dialog id="filters" aria-labelledby="filters-title">
+        <form method="dialog" id="filter-form" autocomplete="off">
+          <div class="filter-heading">
+            <h2 id="filters-title">Filters &amp; sort</h2>
+            <button type="button" class="dismiss" aria-label="Cancel filter changes" autofocus>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+          </div>
+          <div class="filter-fields">
+            <fieldset>
+              <legend>Sort by</legend>
+              <div class="segments">
+                <label><input type="radio" name="sort" value="" checked />Featured</label>
+                <label><input type="radio" name="sort" value="az" />A–Z</label>
+                <label><input type="radio" name="sort" value="za" />Z–A</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Collection</legend>
+              <div class="segments">
+                <label><input type="radio" name="collection" value="" checked />All games</label>
+                <label><input type="radio" name="collection" value="steam" />Steam library</label>
+                <label><input type="radio" name="collection" value="played" />Played</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Price</legend>
+              <div class="segments prices">
+                <label><input type="radio" name="price" value="" checked />All prices</label>
+                <label><input type="radio" name="price" value="Free" />Free to play</label>
+                <label><input type="radio" name="price" value="Paid" />Paid</label>
+                <label><input type="radio" name="price" value="Unavailable" />Unavailable</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Genres <span>Choose any</span></legend>
+              <div id="genres"></div>
+            </fieldset>
+            <label class="video-only">
+              <span>On my channel</span>
+              <input type="checkbox" name="videos" value="yes" role="switch" />
+            </label>
+          </div>
+          <div class="filter-actions">
+            <button type="button" id="reset-filters">Reset filters</button>
+            <button type="submit" class="button primary" id="show-games" aria-live="polite">Show games</button>
+          </div>
+        </form>
+      </dialog>
       <noscript><p class="notice">Enable JavaScript to browse my games.</p></noscript>
       <div id="games"></div>
       <div id="empty" class="notice" hidden>
@@ -139,7 +182,7 @@
         </ul>
       </details>
     </main>
-    <dialog aria-labelledby="game-title">
+    <dialog id="game-details" aria-labelledby="game-title">
       <article>
         <button type="button" class="dismiss" aria-label="Close details" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>

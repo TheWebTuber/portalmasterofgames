@@ -1,13 +1,8 @@
 (() => {
   const find = (selector) => document.querySelector(selector);
   const query = find("#query");
-  const collection = find("#collection");
   const extras = find(".extras");
-  const genre = find("#genre");
-  const price = find("#price");
-  const sort = find("#sort");
-  const channel = find(".video-only");
-  const dialog = find("dialog");
+  const dialog = find("#game-details");
   const featured = [3527290, 1975580, 322330, 641990]
     .map((id) => gameCatalog.find((game) => game.id === id))
     .filter(Boolean);
@@ -45,7 +40,7 @@
     dialog.scrollTop = 0;
   }
 
-  find(".dismiss").addEventListener("click", () => dialog.close());
+  dialog.querySelector(".dismiss").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
@@ -91,32 +86,56 @@
   });
 
   const byTitle = new Intl.Collator("en", { sensitivity: "base", numeric: true, ignorePunctuation: true });
-  function orderGames() {
+  function orderGames(sort) {
     // Keep the original featured order intact when switching between sorts.
     const ordered = cards.slice();
-    if (sort.value) {
-      const direction = sort.value === "az" ? 1 : -1;
+    if (sort) {
+      const direction = sort === "az" ? 1 : -1;
       ordered.sort((a, b) => direction * byTitle.compare(a.game.title, b.game.title));
     }
     find("#games").replaceChildren(...ordered.map(({ card }) => card));
   }
 
+  const panel = find("#filters");
+  const form = find("#filter-form");
+  const openFilters = find("#open-filters");
+  const showGames = find("#show-games");
+  const choices = find("#choices");
+
   for (const name of [...new Set(gameCatalog.map((game) => game.genre))].sort()) {
-    genre.add(new Option(name, name));
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "genre";
+    input.value = name;
+    label.append(input, name);
+    find("#genres").append(label);
+  }
+
+  // The dialog previews a draft. Only submitting changes the visible library.
+  let applied = new FormData(form);
+
+  function matches(filters) {
+    const term = normalize(query.value);
+    const group = filters.get("collection");
+    const genres = filters.getAll("genre");
+    const price = filters.get("price");
+    return ({ game, key }) => key.includes(term)
+      && (!group || game[group])
+      && (!price || game.price === price)
+      && (!genres.length || genres.includes(game.genre))
+      && (!filters.has("videos") || game.video);
   }
 
   function filter() {
-    const term = normalize(query.value);
-    const videosOnly = channel.getAttribute("aria-pressed") === "true";
-    const group = collection.value;
+    const match = matches(applied);
     let count = 0;
-    for (const { card, game, key } of cards) {
-      card.hidden = !key.includes(term) || (genre.value && genre.value !== game.genre)
-        || (price.value && price.value !== game.price)
-        || (videosOnly && !game.video) || (group && !game[group]);
-      if (!card.hidden) count++;
+    for (const item of cards) {
+      item.card.hidden = !match(item);
+      if (!item.card.hidden) count++;
     }
-    const filtered = Boolean(term || genre.value || price.value || videosOnly);
+    const group = applied.get("collection");
+    const filtered = query.value.trim() || applied.has("genre") || applied.get("price") || applied.has("videos");
     extras.hidden = filtered || group === "played";
     find("#count").textContent = filtered
       ? count + " of " + cards.length + " games"
@@ -126,19 +145,85 @@
     find("#empty").hidden = count > 0;
   }
 
-  query.addEventListener("input", filter);
-  collection.addEventListener("change", filter);
-  genre.addEventListener("change", filter);
-  price.addEventListener("change", filter);
-  sort.addEventListener("change", orderGames);
-  channel.addEventListener("click", () => {
-    channel.setAttribute("aria-pressed", channel.getAttribute("aria-pressed") !== "true");
+  function preview() {
+    const count = cards.filter(matches(new FormData(form))).length;
+    showGames.disabled = count === 0;
+    showGames.textContent = count === 0 ? "No matches" : "Show " + count + (count === 1 ? " game" : " games");
+  }
+
+  function renderChoices() {
+    choices.replaceChildren();
+    for (const input of form.querySelectorAll("input:checked")) {
+      if (!input.value) continue;
+      const label = input.labels[0].textContent.trim();
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = label;
+      chip.setAttribute("aria-label", "Remove " + label);
+      chip.addEventListener("click", () => {
+        const index = [...choices.children].indexOf(chip);
+        if (input.type === "radio") input.closest("fieldset").querySelector("input[checked]").checked = true;
+        else input.checked = false;
+        applyFilters();
+        (choices.children[index] || choices.lastElementChild || openFilters).focus();
+      });
+      choices.append(chip);
+    }
+    const total = choices.childElementCount;
+    find("#active-filters").hidden = total === 0;
+    find("#filter-count").hidden = total === 0;
+    find("#filter-count").textContent = total;
+  }
+
+  function applyFilters() {
+    const previousSort = applied.get("sort");
+    applied = new FormData(form);
+    if (previousSort !== applied.get("sort")) orderGames(applied.get("sort"));
+    renderChoices();
     filter();
+  }
+
+  function cancelFilters() {
+    for (const input of form.querySelectorAll("input")) {
+      input.checked = applied.getAll(input.name).includes(input.value);
+    }
+    panel.close();
+  }
+
+  openFilters.addEventListener("click", () => {
+    preview();
+    panel.showModal();
+    find(".filter-fields").scrollTop = 0;
+  });
+  form.addEventListener("change", preview);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyFilters();
+    panel.close();
+  });
+  find("#reset-filters").addEventListener("click", () => {
+    form.reset();
+    preview();
+  });
+  panel.querySelector(".dismiss").addEventListener("click", cancelFilters);
+  panel.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    cancelFilters();
+  });
+  panel.addEventListener("click", (event) => {
+    if (event.target === panel) cancelFilters();
+  });
+
+  query.addEventListener("input", filter);
+  find("#clear-filters").addEventListener("click", () => {
+    form.reset();
+    applyFilters();
+    openFilters.focus();
   });
   find("#clear").addEventListener("click", () => {
-    query.value = genre.value = collection.value = price.value = "";
-    channel.setAttribute("aria-pressed", "false");
-    filter();
+    query.value = "";
+    form.reset();
+    applyFilters();
     query.focus();
   });
   orderGames();
