@@ -230,6 +230,18 @@ const gameCatalog = [
     about: "Each run rearranges the streets between your party and the exit. Choose survivors with complementary abilities, pick upgrades along the way and stay close enough to help when the horde closes in."
   },
   {
+    id: 2870790, price: "Paid", steam: true, played: false, title: "Dumpster Gang", genre: "Sandbox",
+    modes: ["Solo", "Co-op"], modeNote: "Play alone or in a group of up to four.",
+    intro: "Raid the neighbourhood as a raccoon with an eye for shiny junk.",
+    about: "Climb walls, squeeze through vents and turn a quiet street into a raccoon playground. Take on odd jobs alone or split up with friends to grab the loot before the Exterminator catches up."
+  },
+  {
+    id: 4150720, price: "Paid", steam: true, played: false, title: "Drunken Goddess Reflux", genre: "Casual",
+    modes: ["Solo"],
+    intro: "Face a demon across a bar table with your soul on the line.",
+    about: "A supernatural drinking contest starts with a few suspicious glasses. As the night gets stranger, the rules change and new tricks become available. Read your opponent and decide when to take a chance."
+  },
+  {
     id: 2999030, price: "Paid", steam: true, title: "Exploding Kittens 2", genre: "Party",
     modes: ["Solo", "PvP"],
     intro: "Try to be the last player left in a very unlucky card game.",
@@ -302,6 +314,12 @@ const gameCatalog = [
     about: "Two to eight players stack on top of each other, hold switches and time jumps as a group. Each level changes the rules, so the hardest part is often getting everyone to move at once."
   },
   {
+    id: 3347910, price: "Paid", steam: true, played: false, title: "Rat Game", genre: "Horror",
+    modes: ["Co-op", "PvP"], modeNote: "Team up against a computer-controlled chef or let another player take the role.",
+    intro: "Wreck a restaurant as a pack of rats or play the chef trying to stop them.",
+    about: "From floor level, a busy restaurant becomes a maze of hiding spots and shortcuts. Split up to cause trouble in different rooms, or take the chef’s side and work out where the next squeak will come from."
+  },
+  {
     id: 471710, price: "Unavailable", steam: true, title: "Rec Room", genre: "Sandbox",
     modes: ["Co-op", "PvP"], modeNote: "These modes were available before the service closed.",
     intro: "A social playground filled with rooms made by its players.",
@@ -344,6 +362,12 @@ const gameCatalog = [
     about: "Spend the morning tending crops and preparing recipes before opening the doors. A good evening’s service pays for better equipment, new furniture and more space for guests."
   },
   {
+    id: 391540, price: "Paid", steam: true, played: false, title: "Undertale", genre: "RPG",
+    modes: ["Solo"],
+    intro: "Find your way home through a world of monsters you can befriend.",
+    about: "A child falls into the Underground, where every monster has a personality. Dodge patterns of attacks, learn what makes each opponent tick and decide whether to fight or show mercy. The people you meet remember your choices."
+  },
+  {
     id: 1574820, price: "Paid", steam: true, title: "Until Then", genre: "Adventure",
     modes: ["Solo"],
     intro: "Unravel a mystery through school days and late-night messages.",
@@ -354,6 +378,12 @@ const gameCatalog = [
     modes: ["Solo", "Co-op", "PvP"],
     intro: "Trace a young wanderer’s past through a wuxia world.",
     about: "Explore the rivers, villages and busy cities of tenth-century China. Learn martial arts, meet travellers and follow local mysteries while searching for clues to your identity."
+  },
+  {
+    id: 3834090, price: "Paid", steam: true, played: false, title: "YAPYAP", genre: "Horror",
+    modes: ["Solo", "Co-op"], modeNote: "Play alone or with up to five friends.",
+    intro: "Sneak into a rival wizard’s tower and cause magical mayhem.",
+    about: "Your wizard boss wants a certain amount of damage done by morning. Try spells on the furniture, make a mess of the rooms and listen for the creatures patrolling the tower. A noisy spell can bring trouble straight to your door."
   },
   {
     id: 601510, price: "Free", steam: true, title: "Yu-Gi-Oh! Duel Links", genre: "Strategy",
