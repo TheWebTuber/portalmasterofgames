@@ -15,6 +15,7 @@
     aiTimer = null;
   let scene = null;
   const onlineClient = FSI.roomClient($("room-server").content);
+  const canSendDuelCharacter = globalThis.location?.origin === FSI.pmogOrigin;
   const roomSessionKey = "fsi.private-duel.v1";
   let onlineRoom = null;
   let joiningRoom = false;
@@ -62,7 +63,7 @@
     .querySelectorAll("[data-view]")
     .forEach((b) => (b.onclick = () => {
       if (b.dataset.view === "online" && !onlineClient.available) {
-        location.assign("https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant");
+        location.assign(FSI.publicDuelUrl || "https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant");
         return;
       }
       view(b.dataset.view);
@@ -162,6 +163,8 @@
           w.dirty ? "dirty" : "",
         ),
       );
+      if (canSendDuelCharacter)
+        row.append(button("Play online", () => FSI.openDuelWithCharacter(w.value)));
       row.append(
         button("Export JSON", () => download(w)),
         button("Save locally", () => saveLocal(w)),
@@ -937,5 +940,36 @@
   }
   window.addEventListener("hashchange", showInvite);
   showInvite();
-  restoreOnlineSession();
+  const incomingCharacter = FSI.receiveDuelCharacter?.();
+  if (incomingCharacter) {
+    view("online");
+    joiningRoom = true;
+    refresh();
+    updateLobby("Receiving your character from PMOG…");
+    safe(async () => {
+      try {
+        let save = await incomingCharacter;
+        // A returning player may have earned more XP on the online site.
+        try {
+          const stored = JSON.parse(localStorage.getItem("fsi.characters.v1") || "[]");
+          const local = stored.find(entry => entry?.instanceId === save.instanceId && entry.characterId === save.characterId);
+          if (local) {
+            const validated = FSI.validateSave(local);
+            if (validated.saveRevision > save.saveRevision ||
+                (validated.saveRevision === save.saveRevision && validated.xp > save.xp)) save = validated;
+          }
+        } catch { /* The transferred snapshot works even when browser storage is unavailable. */ }
+        add(save);
+        $("online-character").value = save.instanceId;
+        saveOnlineSession();
+        notice(`${save.nickname} is ready for Private Duel.`);
+      } finally {
+        joiningRoom = false;
+        refresh();
+        updateLobby();
+      }
+    })();
+  } else {
+    restoreOnlineSession();
+  }
 })();

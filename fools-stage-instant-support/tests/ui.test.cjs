@@ -4,7 +4,7 @@ class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.hidden=false;this.disabled=false;this.value='';this.checked=true;this.dataset={};this.style={setProperty(){}};this.className='';this.textContent='';this.attrs={};this.classList={add:()=>{},remove:()=>{},toggle:()=>{}};}
  append(...items){this.children.push(...items);}replaceChildren(...items){this.children=items;}setAttribute(k,v){this.attrs[k]=v;}focus(){}scrollIntoView(){}click(){if(!this.disabled)return this.onclick?.();}
 }
-function app(motion = false, { location, roomServer = "" } = {}) {
+function app(motion = false, { location, roomServer = "", window = { addEventListener() {} }, history, storage = new Map() } = {}) {
  const html = fs.readFileSync(__dirname + "/../../fools-stage-instant.html", "utf8");
  const ids = {};
  for (const [, id] of html.matchAll(/id="([^"]+)"/g)) {
@@ -25,7 +25,7 @@ function app(motion = false, { location, roomServer = "" } = {}) {
  let sequence = 0;
  const document={body:new Element('body'),getElementById:id=>{if(!ids[id])throw Error('Missing HTML ID '+id);return ids[id];},createElement:t=>new Element(t),querySelectorAll:s=>s==='[data-view]'?nav:s==='.view'?nav.map(n=>ids[n.dataset.view]):[]};
  const delays=new Map();
- const storage=new Map(),context=vm.createContext({document,location,window:{addEventListener(){}},navigator:{onLine:true},matchMedia:()=>({matches:false}),crypto,structuredClone,TextEncoder,Blob,URL,URLSearchParams,confirm:()=>true,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:(fn,delay)=>{timers.set(++sequence,fn);delays.set(sequence,delay);return sequence;},clearTimeout:id=>{timers.delete(id);delays.delete(id);}});
+ const context=vm.createContext({document,location,window,history,navigator:{onLine:true},matchMedia:()=>({matches:false}),crypto,structuredClone,TextEncoder,Blob,URL,URLSearchParams,confirm:()=>true,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:(fn,delay)=>{timers.set(++sequence,fn);delays.set(sequence,delay);return sequence;},clearTimeout:id=>{timers.delete(id);delays.delete(id);}});
  for(const name of ['data','characters','engine','reader','portal','d20-animation','online','ui'])vm.runInContext(fs.readFileSync(__dirname+'/../src/'+name+'.js','utf8'),context);
  return {ids,nav,context,storage,timers,delays};
 }
@@ -46,6 +46,69 @@ test("Private Duel directs the PMOG page to the hosted game and opens the lobby 
   assert.equal(hosted.ids.online.hidden, false);
   assert.equal(hosted.ids.play.hidden, true);
   assert.deepEqual(destinations, [gameUrl]);
+});
+
+test("Play online transfers the selected character between the two trusted tabs and preserves newer online saves", async () => {
+  const pmogLocation = new URL("https://pmog.creatorpromote.com/fools-stage-instant");
+  const duelLocation = new URL("https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant#receive-character");
+  const messages = [];
+
+  function browserWindow() {
+    const listeners = new Set();
+    return {
+      addEventListener: (type, handle) => { if (type === "message") listeners.add(handle); },
+      removeEventListener: (type, handle) => { if (type === "message") listeners.delete(handle); },
+      deliver: event => { for (const handle of listeners) handle(event); },
+    };
+  }
+
+  const pmogWindow = browserWindow();
+  const duelWindow = browserWindow();
+  duelWindow.opener = pmogWindow;
+  duelWindow.postMessage = (data, origin) => {
+    assert.equal(origin, duelLocation.origin);
+    messages.push(data);
+    duelWindow.deliver({ data, origin: pmogLocation.origin, source: pmogWindow });
+  };
+  pmogWindow.postMessage = (data, origin) => {
+    assert.equal(origin, pmogLocation.origin);
+    pmogWindow.deliver({ data, origin: duelLocation.origin, source: duelWindow });
+  };
+  pmogWindow.open = (url, target) => {
+    assert.equal(url, duelLocation.href);
+    assert.equal(target, "_blank");
+    return duelWindow;
+  };
+
+  const pmog = app(false, { location: pmogLocation, window: pmogWindow });
+  const save = pmog.context.FSI.createCharacter("alias", "Étoile");
+  pmog.storage.set("fsi.characters.v1", JSON.stringify([save]));
+  await pmog.ids["load-local"].click();
+  const click = pmog.ids.collection.children[0].children.find(button => button.textContent === "Play online").click();
+  pmogWindow.deliver({ data: "fsi.character-ready", origin: "https://other.invalid", source: duelWindow });
+  pmogWindow.deliver({ data: "fsi.character-ready", origin: duelLocation.origin, source: {} });
+  assert.equal(messages.length, 0);
+
+  const savedOnline = { ...save, xp: 20 };
+  const onlineStorage = new Map([["fsi.characters.v1", JSON.stringify([savedOnline])]]);
+  const hosted = app(false, {
+    location: duelLocation,
+    roomServer: "same-origin",
+    window: duelWindow,
+    history: { replaceState: (_state, _title, url) => { duelLocation.href = new URL(url, duelLocation).href; } },
+    storage: onlineStorage,
+  });
+  await click;
+  assert.equal(messages.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(messages[0].save)), JSON.parse(JSON.stringify(save)));
+  assert.equal(hosted.ids.online.hidden, false);
+  assert.equal(hosted.ids["online-character"].value, save.instanceId);
+  assert.equal(hosted.ids["create-room"].disabled, false);
+  assert.ok(hosted.ids.collection.children.some(row => row.children.some(child => child.textContent.startsWith("20 XP"))));
+  assert.equal(duelLocation.hash, "");
+  assert.equal(duelWindow.opener, null);
+  assert.equal(pmog.timers.size, 0);
+  assert.equal(hosted.timers.size, 0);
 });
 
 test('local UI duel renders kits, completes, rematches and saves without hardware',async()=>{

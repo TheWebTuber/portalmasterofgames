@@ -27,6 +27,8 @@ Master requirements: [MASTER_SPEC.md](MASTER_SPEC.md). Working title: Fool's Sta
 
 ## Phase 4 — Temporary private online play
 - [x] Local private-room preview using HTTP, server-side turns and dice, single-use codes and links, refresh recovery, and room expiration.
+- [x] Direct character handoff from the PMOG collection to the hosted Private Duel lobby.
+- [ ] Verify the character handoff after both public pages have the updated files.
 - [ ] Authoritative shared engine, WebSocket server, RAM-only rooms.
 - [ ] Invite/reconnect tokens, expiry, limits and two-client tests.
 - [ ] Temporary best-of series; no persistent win/loss history.
