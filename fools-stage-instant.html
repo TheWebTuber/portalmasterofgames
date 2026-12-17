@@ -4,8 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Fool’s Stage Instant</title>
+    <meta id="room-server" name="fsi-room-server" content="" />
     <link rel="canonical" href="https://pmog.creatorpromote.com/fools-stage-instant" />
     <link rel="stylesheet" href="fools-stage-instant-support/src/style.css" /><link rel="stylesheet" href="fools-stage-instant-support/src/grand-duel.css" /><link rel="stylesheet" href="fools-stage-instant-support/src/portal.css" />
+    <link rel="stylesheet" href="fools-stage-instant-support/src/online.css" />
   </head>
   <body>
     <header>
@@ -25,6 +27,7 @@
       </section>
       <nav aria-label="Game navigation">
         <button data-view="play" class="active">The stage</button
+        ><button data-view="online">Private Duel</button
         ><button data-view="characters">My characters</button
         ><button data-view="portal">Portal</button
         ><button data-view="rules">Rules & roadmap</button>
@@ -72,6 +75,34 @@
             <ol id="log" aria-live="polite"></ol>
           </details>
         </section>
+      </section>
+      <section id="online" class="view" hidden>
+        <div class="duel-lobby">
+          <h2>Private Duel</h2>
+          <p id="online-status" role="status">Invite a friend to the stage.</p>
+          <div id="online-entry">
+            <label for="online-character">Your character</label>
+            <div class="duel-fields">
+              <select id="online-character"></select>
+              <button id="create-room" type="button" class="primary">Create room</button>
+            </div>
+            <form id="join-room" class="duel-fields">
+              <label>Invite code
+                <input id="invite-code" maxlength="12" placeholder="FSI-XXXXXXXX" autocomplete="off" spellcheck="false" required />
+              </label>
+              <button id="join-room-button" type="submit">Join duel</button>
+            </form>
+          </div>
+          <div id="online-room" hidden>
+            <p id="room-code" class="duel-code"></p>
+            <div class="duel-fields">
+              <button id="copy-invite" type="button">Copy invite link</button>
+              <button id="open-duel" type="button">Return to duel</button>
+              <button id="leave-room" type="button">Leave room</button>
+            </div>
+            <label id="invite-link-label" hidden>Invite link <input id="invite-link" readonly /></label>
+          </div>
+        </div>
       </section>
       <section id="characters" class="view" hidden>
         <h2>Your traveling company</h2>
@@ -185,7 +216,7 @@
         <h3>Three ways to steal the spotlight</h3><p>Alias: Wolf’s bite restores health; Sentinel’s oath guards and retaliates; Last wolf gains +6 damage at half health. Corvin: Survey adds +4 aim and damage to the next attack; Emergency route heals and grants temporary evasion. Bonak: Gather fragments builds shards; Fracture spends them for +3 damage each; Prismatic ward absorbs 8 damage.</p><p>Guard, retaliation and evasion expire at your next turn. Focus lasts until the next attack attempt. Shards last until Fracture; barriers last until depleted. Nothing carries into the next match or your character save. Retaliation can end a duel, including a simultaneous-knockout draw.</p><h3>Coming in later phases</h3>
         <p>
           Build customization and printable cards → offline installation →
-          private online rooms → more hardware support → cooperative
+          more hardware support → cooperative
           adventures.
         </p>
         <a href="fools-stage-instant-support/docs/ROADMAP.md">Implementation checklist</a> ·
@@ -201,6 +232,7 @@
     <script src="fools-stage-instant-support/src/engine.js"></script>
     <script src="fools-stage-instant-support/src/reader.js"></script><script src="fools-stage-instant-support/src/portal.js"></script>
     <script src="fools-stage-instant-support/src/d20-animation.js"></script>
+    <script src="fools-stage-instant-support/src/online.js"></script>
     <script src="fools-stage-instant-support/src/ui.js"></script>
   </body>
 </html>

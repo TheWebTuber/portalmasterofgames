@@ -14,6 +14,12 @@
     matchMode = "ai",
     aiTimer = null;
   let scene = null;
+  const onlineClient = FSI.roomClient($("room-server").content);
+  const roomSessionKey = "fsi.private-duel.v1";
+  let onlineRoom = null;
+  let joiningRoom = false;
+  let pollTimer = null;
+  let sendingMove = false;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const motionEnabled = () => $("effects").checked && !reducedMotion.matches;
   const paced = (normal, fast) => $("fast-speed").checked ? fast : normal;
@@ -72,6 +78,14 @@
     return slot;
   }
   function refresh() {
+    const selectedOnline = $("online-character").value;
+    $("online-character").replaceChildren(...company.map(working => {
+      const option = node("option", working.value.nickname + " · Level " + working.value.level);
+      option.value = working.value.instanceId;
+      return option;
+    }));
+    $("online-character").value = company.some(working => working.value.instanceId === selectedOnline)
+      ? selectedOnline : company[seats[0]].value.instanceId;
     $("cast").replaceChildren();
     seats.forEach((index, seat) => {
       const w = company[index],
@@ -181,6 +195,7 @@
           view("portal");
           return portalAction("saving", "Hold the matching tag at the USB portal until the save is verified.", async () => {
             await usb.save(w);
+            if (onlineRoom?.working === w) saveOnlineSession();
             refresh();
             return w.dirty
               ? "Save verified. Newer progress is still pending."
@@ -200,7 +215,7 @@
       }),
     );
     $("tag").value = tags[tagSelection] ? tagSelection : "0";
-    $("start").disabled = !!battle && !battle.finished;
+    $("start").disabled = !!onlineRoom || joiningRoom || (!!battle && !battle.finished);
     $("mode").disabled = !!battle && !battle.finished;
     $("casting").hidden=!!battle;
     status();
@@ -253,6 +268,7 @@
       w.base = structuredClone(w.value);
       w.dirty = false;
     }
+    if (onlineRoom?.working === w) saveOnlineSession();
     refresh();
     notice(
       w.source !== "digital"
@@ -312,7 +328,9 @@
   }
   function renderBattle(tossing = false) {
     $('arena').hidden=false;
-    const active=battle.participants[battle.turn],automated=matchMode!=='local'&&battle.turn===1;
+    const active = battle.participants[battle.turn];
+    const online = matchMode === "online";
+    const automated = online ? battle.turn !== onlineRoom?.state.seat : matchMode !== "local" && battle.turn === 1;
     $('act-label').textContent='THE GRAND DUEL / ROUND '+(Math.floor(battle.turns/2)+1);
     $('turn').textContent = tossing ? "The opening toss" : battle.finished ? "The curtain falls." : active.nickname + " takes the stage.";
     $('turn-hint').textContent = tossing ? "Heads for Player 1. Tails for Player 2." : battle.finished ? "Your progress is ready to travel." : automated ? "Your rival is choosing a move…" : active.stats.tip;
@@ -322,7 +340,9 @@
       const c=node('article',undefined,'fighter'+(!tossing&&!battle.finished&&battle.turn===i?' current':''));c.style.setProperty('--accent',p.stats.color);
       c.append(blankArtSlot());
       const body=node('div',undefined,'fighter-body');
-      body.append(node('div',(i===0?'PLAYER ONE':matchMode==='local'?'PLAYER TWO':'YOUR RIVAL')+' · '+p.stats.class+' / '+p.stats.element,'meta'),node('h3',p.nickname));
+      const seatLabel = online ? (i === onlineRoom.state.seat ? "YOU" : "YOUR RIVAL") :
+        (i === 0 ? "PLAYER ONE" : matchMode === "local" ? "PLAYER TWO" : "YOUR RIVAL");
+      body.append(node('div',seatLabel+' · '+p.stats.class+' / '+p.stats.element,'meta'),node('h3',p.nickname));
       const hp=node('progress');hp.max=p.stats.hp;hp.value=p.hp;hp.setAttribute('aria-label',p.nickname+' health');
       body.append(node('div',p.hp+' / '+p.stats.hp+' HP','health-label'),hp);
       const energy=node('div',undefined,'energy');energy.setAttribute('aria-label',p.energy+' of '+p.stats.energy+' energy');
@@ -355,20 +375,33 @@
       b.append(node('span',a.icon||({attack:'⚔',defend:'♜',heal:'✚',pass:'↻'}[id]),'ability-icon'),node('strong',a.name),node('p',a.description));
       const error=FSI.actionError(battle,battle.turn,id,target);
       b.append(node('small',error||a.cost+' ENERGY · '+(a.target==='enemy'?FSI.attackPreview(battle,battle.turn,id).chance+'% HIT':'SELF · GUARANTEED')));
-      b.disabled=!!error||automated;b.title=error||a.description;$('actions').append(b);
+      b.disabled=!!error||automated||(online && sendingMove);b.title=error||a.description;$('actions').append(b);
     });
     $('log').replaceChildren(...(tossing ? [] : battle.log.map(text=>node('li',text))));$('log').scrollTop=$('log').scrollHeight;$('forfeit').disabled=battle.finished;
     $('result').replaceChildren();
     if(battle.finished){const winner=battle.winner===null?null:battle.participants[battle.winner];
-      $('result').append(node('div','✦ CURTAIN CALL ✦','eyebrow'),node('h2',winner?winner.nickname+' steals the spotlight.':'A beautifully matched duel.'),node('p',matchMode==='local'?'Both characters earned XP. Save your progress when ready.':(battle.winner===0?'60':'30')+' XP earned. Your character stays with you.'),button('Encore · rematch',start),button('Choose a new cast',()=>{battle=null;$('arena').hidden=true;refresh();$('start').focus();}),button('Save / export progress',()=>view('characters')));
+      const won = battle.winner === (online ? onlineRoom.state.seat : 0);
+      const message = matchMode === "local" ? "Both characters earned XP. Save your progress when ready." :
+        (won ? FSI.config.winXP : FSI.config.playXP) + " XP earned. Your character stays with you.";
+      $('result').append(
+        node('div','✦ CURTAIN CALL ✦','eyebrow'),
+        node('h2',winner?winner.nickname+' steals the spotlight.':'A beautifully matched duel.'),
+        node('p', message),
+        button(online ? 'Back to Private Duel' : 'Encore · rematch', online ? leaveOnline : start),
+        button('Save / export progress',()=>view('characters')),
+      );
+      if (!online) $('result').append(button('Choose a new cast',()=>{battle=null;$('arena').hidden=true;refresh();$('start').focus();}));
     }
     document.body.classList.toggle('dueling',!battle.finished);
   }
   function take(id) {
     if (!battle || battle.finished || scene) return;
+    if (matchMode === "online") return sendOnlineMove(id);
     const target =
       FSI.abilities[id].target === "self" ? battle.turn : 1 - battle.turn;
-    const next = FSI.act(battle, battle.turn, id, target, Math.random);
+    animateTurn(FSI.act(battle, battle.turn, id, target, Math.random));
+  }
+  function animateTurn(next) {
     if (!motionEnabled()) {
       finishTurn(next);
       return;
@@ -401,10 +434,15 @@
   function finishTurn(next) {
     battle = next;
     if (battle.finished) {
-      seats.forEach((index, seat) => {
-        if (matchMode === "local" || seat === 0)
-          FSI.reward(company[index], battle, seat);
-      });
+      if (matchMode === "online") {
+        FSI.awardMatchXp(onlineRoom.working, battle.id, battle.winner === onlineRoom.state.seat);
+        saveOnlineSession();
+      } else {
+        seats.forEach((index, seat) => {
+          if (matchMode === "local" || seat === 0)
+            FSI.reward(company[index], battle, seat);
+        });
+      }
       notice(
         "Match complete — XP added to your working characters. Save when ready.",
       );
@@ -412,6 +450,7 @@
     }
     renderBattle();
     scheduleAI();
+    if (matchMode === "online") showOnlineBattle();
   }
   function scheduleAI() {
     clearTimeout(aiTimer);
@@ -419,7 +458,7 @@
     if (
       battle &&
       !battle.finished &&
-      matchMode !== "local" &&
+      (matchMode === "ai" || matchMode === "training") &&
       battle.turn === 1
     )
       aiTimer = setTimeout(
@@ -431,6 +470,7 @@
       );
   }
   function start() {
+    if (onlineRoom || joiningRoom) throw Error("Leave the private room before starting another match.");
     if (battle && !battle.finished) throw Error("A match is already active");
     matchMode = $("mode").value;
     battle = FSI.newBattle(
@@ -441,11 +481,15 @@
       "Playing without reader. Changes to tags cannot affect this battle.",
     );
     refresh();
+    showOpening();
+  }
+  function showOpening() {
     if (motionEnabled()) {
       renderBattle(true);
       playScene(paced(1680, 600), () => {
         renderBattle();
         scheduleAI();
+        if (matchMode === "online") showOnlineBattle();
       });
       const opening = node("div", undefined, "opening-coin opening-coin-spinning");
       opening.append(coinVisual(battle.openingCoin, true), node("strong", "Flipping the coin…"));
@@ -457,9 +501,231 @@
     $("arena").scrollIntoView({ block: "start" });
     $("arena").focus({preventScroll:true});
   }
+
+  function updateLobby(message) {
+    const state = onlineRoom?.state;
+    $("online-entry").hidden = !!onlineRoom;
+    $("online-room").hidden = !onlineRoom;
+    $("create-room").disabled = joiningRoom || !onlineClient.available;
+    $("join-room-button").disabled = joiningRoom || !onlineClient.available;
+    $("room-code").textContent = state?.code ? "FSI-" + state.code : "";
+    $("copy-invite").hidden = !state?.code;
+    $("open-duel").hidden = !state?.battle;
+    if (!state?.code) {
+      $("invite-link-label").hidden = true;
+      $("invite-link").value = "";
+    }
+    const status = message || (state?.phase === "waiting" ? "Waiting for a friend. The invite is usable once, within 10 minutes."
+      : state?.phase === "playing" ? "Both players are in the duel."
+        : state?.phase === "finished" ? "Duel complete."
+          : onlineClient.available ? "Invite a friend to the stage."
+            : "Private Duel needs a room server. AI and local matches are available from The stage.");
+    $("online-status").textContent = status;
+  }
+
+  function saveOnlineSession() {
+    try {
+      if (!onlineRoom) {
+        globalThis.sessionStorage?.removeItem(roomSessionKey);
+        return;
+      }
+      const { token, working } = onlineRoom;
+      globalThis.sessionStorage?.setItem(roomSessionKey, JSON.stringify({
+        endpoint: onlineClient.endpoint, token, base: working.base, value: working.value,
+        source: working.source, usbPrepared: working.usbPrepared ?? null,
+        rewardIds: [...working.rewardIds],
+      }));
+    } catch { /* Rooms remain playable when browser storage is blocked. */ }
+  }
+
+  function clearOnlineRoom(message) {
+    clearTimeout(pollTimer);
+    onlineRoom = null;
+    sendingMove = false;
+    saveOnlineSession();
+    if (matchMode === "online") {
+      cancelScene();
+      matchMode = "ai";
+      battle = null;
+      $("arena").hidden = true;
+      document.body.classList.remove("dueling");
+    }
+    view("online");
+    refresh();
+    updateLobby(message);
+    notice(message);
+  }
+
+  function showOnlineBattle() {
+    const next = onlineRoom?.state?.battle;
+    if (!next || scene) return;
+    if (matchMode !== "online" || battle?.id !== next.id) {
+      matchMode = "online";
+      battle = next;
+      refresh();
+      view("play");
+      if (next.finished) finishTurn(next);
+      else if (next.turns === 0) showOpening();
+      else renderBattle();
+      return;
+    }
+    if (next.turns === battle.turns + 1) animateTurn(next);
+    else if (next.turns > battle.turns) finishTurn(next);
+  }
+
+  function receiveOnlineState(state) {
+    if (!state || !onlineRoom || state.revision <= (onlineRoom.state?.revision ?? -1)) return;
+    onlineRoom.state = state;
+    if (state.phase === "closed") {
+      clearOnlineRoom("The other player left the room.");
+      return;
+    }
+    updateLobby();
+    showOnlineBattle();
+  }
+
+  function pollOnline(delay = 850) {
+    clearTimeout(pollTimer);
+    const room = onlineRoom;
+    if (!room || room.state?.phase === "finished") return;
+    pollTimer = setTimeout(async () => {
+      try {
+        const state = await onlineClient.state(room.token, room.state?.revision);
+        if (onlineRoom !== room) return;
+        if (room.reconnecting) {
+          room.reconnecting = false;
+          updateLobby();
+          notice("Connected to the private room.");
+        }
+        receiveOnlineState(state);
+      } catch (error) {
+        if (onlineRoom !== room) return;
+        if (error.status === 410) {
+          clearOnlineRoom(error.message);
+          return;
+        }
+        if (!room.reconnecting) {
+          room.reconnecting = true;
+          updateLobby("Connection interrupted. Trying to rejoin…");
+          notice("Connection interrupted. Trying to rejoin the private room…");
+        }
+      }
+      if (onlineRoom === room) pollOnline(room.reconnecting ? 2200 : 850);
+    }, delay);
+  }
+
+  async function enterOnline(command) {
+    if (joiningRoom || onlineRoom) return;
+    if (battle && !battle.finished) throw Error("Finish the current match before opening a private room.");
+    const working = company.find(entry => entry.value.instanceId === $("online-character").value);
+    if (!working) throw Error("Choose a character for the duel.");
+    joiningRoom = true;
+    $("start").disabled = true;
+    updateLobby(command === "create" ? "Creating your room…" : "Joining your friend…");
+    try {
+      const result = command === "create" ? await onlineClient.create(working.value)
+        : await onlineClient.join($("invite-code").value, working.value);
+      onlineRoom = { token: result.token, working, state: null };
+      saveOnlineSession();
+      const url = new URL(location.href);
+      if (new URLSearchParams(url.hash.slice(1)).has("invite")) {
+        url.hash = "";
+        history.replaceState(null, "", url);
+      }
+      receiveOnlineState(result.state);
+      pollOnline();
+    } catch (error) {
+      updateLobby(error.message);
+      throw error;
+    } finally {
+      joiningRoom = false;
+      $("start").disabled = !!onlineRoom || (!!battle && !battle.finished);
+      $("create-room").disabled = !onlineClient.available;
+      $("join-room-button").disabled = !onlineClient.available;
+    }
+  }
+
+  async function sendOnlineMove(id) {
+    const room = onlineRoom;
+    if (!room || sendingMove || room.state.seat !== battle.turn) return;
+    sendingMove = true;
+    for (const control of $("actions").children) control.disabled = true;
+    try {
+      const state = await onlineClient.move(room.token, id, battle.turns);
+      if (onlineRoom === room) receiveOnlineState(state);
+    } catch (error) {
+      if (onlineRoom === room) notice(error.message);
+    } finally {
+      if (onlineRoom === room) {
+        sendingMove = false;
+        if (!scene) renderBattle();
+      }
+    }
+  }
+
+  async function leaveOnline() {
+    if (!onlineRoom) return;
+    const room = onlineRoom;
+    try {
+      await onlineClient.leave(room.token);
+      if (onlineRoom === room) clearOnlineRoom("You left the private room.");
+    } catch (error) {
+      if (onlineRoom === room) clearOnlineRoom(error.status === 410
+        ? "That private room has expired."
+        : "You left on this device. The server could not be reached to close the room.");
+    }
+  }
+
+  function restoreOnlineSession() {
+    if (!onlineClient.available) return;
+    try {
+      const saved = JSON.parse(globalThis.sessionStorage?.getItem(roomSessionKey) || "null");
+      if (!saved || saved.endpoint !== onlineClient.endpoint || !/^[A-Za-z0-9_-]{43}$/.test(saved.token)) return;
+      const working = FSI.loadCharacter(saved.base);
+      working.value = FSI.validateSave(saved.value);
+      if (working.value.instanceId !== working.base.instanceId) return;
+      if (["mock", "phone", "usb"].includes(saved.source)) working.source = saved.source;
+      if (saved.usbPrepared) working.usbPrepared = FSI.validateSave(saved.usbPrepared);
+      working.dirty = JSON.stringify(working.base) !== JSON.stringify(working.value);
+      working.rewardIds = new Set(Array.isArray(saved.rewardIds) ? saved.rewardIds : []);
+      company.push(working);
+      onlineRoom = { token: saved.token, working, state: null, reconnecting: true };
+      view("online");
+      refresh();
+      updateLobby("Rejoining your private room…");
+      pollOnline(0);
+    } catch { /* Ignore an unreadable saved session. */ }
+  }
+
+  $("create-room").onclick = safe(() => enterOnline("create"));
+  $("join-room").onsubmit = safe(event => { event.preventDefault(); return enterOnline("join"); });
+  $("copy-invite").onclick = safe(async () => {
+    const code = onlineRoom?.state?.code;
+    if (!code) return;
+    const url = new URL(location.href);
+    url.hash = "invite=" + code;
+    $("invite-link").value = url.href;
+    $("invite-link-label").hidden = false;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      updateLobby("Invite copied. The first friend to join uses it.");
+    } catch {
+      $("invite-link").select();
+      updateLobby("Copy the selected link to invite your friend.");
+    }
+  });
+  $("leave-room").onclick = safe(() => {
+    if (onlineRoom?.state?.phase === "playing" && !confirm("Leave this room and end the duel?")) return;
+    return leaveOnline();
+  });
+  $("open-duel").onclick = () => {
+    view("play");
+    $("arena").scrollIntoView({ block: "start" });
+  };
   $("start").onclick = safe(start);
-  $("forfeit").onclick = () => {
+  $("forfeit").onclick = safe(() => {
     if (!confirm("Abandon this match? No XP will be awarded.")) return;
+    if (matchMode === "online") return leaveOnline();
     clearTimeout(aiTimer);
     aiTimer = null;
     cancelScene();
@@ -468,7 +734,7 @@
     $("arena").hidden = true;
     refresh();
     notice("Match abandoned. Existing pending progression retained.");
-  };
+  });
   for (const id of ["setup-fast-speed", "fast-speed"]) {
     $(id).onchange = () => {
       const fast = $(id).checked;
@@ -503,6 +769,7 @@
     );
   });
   $("load-local").onclick = safe(() => {
+    if (onlineRoom || joiningRoom) throw Error("Leave the private room before replacing your characters.");
     if (battle && !battle.finished)
       throw Error("Finish the match before restoring saves");
     const raw = localStorage.getItem("fsi.characters.v1");
@@ -582,6 +849,7 @@
     }
   }
   function requireScanWindow() {
+    if (onlineRoom || joiningRoom) throw Error("Leave the private room before switching loaded characters.");
     if (battle && !battle.finished)
       throw Error("Finish the match before switching loaded characters");
   }
@@ -653,4 +921,15 @@
   window.addEventListener("online", status);
   window.addEventListener("offline", status);
   refresh();
+  updateLobby();
+  function showInvite() {
+    const invite = new URLSearchParams(globalThis.location?.hash?.slice(1)).get("invite");
+    if (invite && /^[A-Z0-9]{8}$/i.test(invite)) {
+      $("invite-code").value = "FSI-" + invite.toUpperCase();
+      view("online");
+    }
+  }
+  window.addEventListener("hashchange", showInvite);
+  showInvite();
+  restoreOnlineSession();
 })();

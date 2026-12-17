@@ -18,6 +18,26 @@ Open [Fool’s Stage Instant](https://pmog.creatorpromote.com/fools-stage-instan
 
 To test the scan-once workflow: open **Portal simulator**, connect, present a tag and choose **Load once**. Remove the tag, disconnect the simulator, and play. To save pending XP, reconnect, present the same tag and choose **Save to simulated tag** in My characters. Simulation is in memory only; no physical NFC or serial access exists yet.
 
+## Try a Private Duel
+
+From the repository root, run `node fools-stage-instant-support/server/index.cjs` with Node.js 24 and open [the local game](http://127.0.0.1:8787/fools-stage-instant). Open **Private Duel**, choose a character, and create a room. Send the code or copy the link into a second browser tab on the same machine. The guest chooses a character and presses **Join duel**. A successful join uses up the invite, and unused invites expire after ten minutes.
+
+The room server generates rolls and validates turns. The browser checks for turns using short HTTP requests. Each player receives a separate session token for rejoining from the same tab after a refresh. This preview listens on the loopback address by default. AI and hot-seat play still work when the server is unavailable.
+
+### Host Private Duel for friends
+
+The Node server can host both the game and its rooms at one HTTPS address. On [Render](https://render.com/docs/web-services), create a **Web Service** from this repository after pushing the changes. Choose **Node**, select the **Free** plan, and leave **Root Directory** blank to use the repository root.
+
+| Render setting | Value |
+|---|---|
+| Build Command | `node --test fools-stage-instant-support/tests/*.test.cjs` |
+| Start Command | `node fools-stage-instant-support/server/index.cjs` |
+| Health Check Path | `/healthz` |
+
+Render supplies the public HTTPS URL and port. Open the `onrender.com` address, create a room, and copy the invite from that page. Friends can join using the public link from home. A server restart clears active rooms. Render's Free plan can take roughly a minute to wake after fifteen minutes without traffic. [Render Free limits](https://render.com/docs/free)
+
+To use the existing GitHub Pages game as the front end later, set the `fsi-room-server` meta tag in `fools-stage-instant.html` to the room server's HTTPS origin. Add `https://pmog.creatorpromote.com` to the server's `ALLOWED_ORIGINS`. Deployments on other hosts should set `HOST`, `PORT`, and the HTTPS origins explicitly.
+
 ## Verify
 
 From this directory, with Node 24 (tested):
@@ -38,6 +58,6 @@ Responsive character cards with optional pointer tilt, three data-defined starte
 
 ## Limits and next step
 
-This is the Phase 1 implementation, with browser acceptance pending. Real artwork, talent/build editing, collection tools, best-of series, PWA installation/cache, private online rooms, ownership transfer, recovery envelopes, real NFC/NDEF encoding and ESP32 are later milestones. No deployment or listening port was started. No permanent wins/losses are saved. AI/training awards only the human seat; local play rewards both. All progression is casual and editable; no strong anti-cheat or global replay prevention is claimed.
+The prototype includes temporary private rooms for local testing. Real artwork, talent and build editing, collection tools, best-of series, offline installation, public matchmaking, ownership transfer, recovery envelopes and production hardware work are later milestones. No permanent wins or losses are saved. AI and training award XP only to the human seat. Local play rewards both characters, and online players earn XP for their own character.
 
 Next: playtest the Grand Duel on desktop and phone, tune the kits and approve character artwork, then Phase 2 customization and printable cards. See [roadmap/checklist](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [test report](docs/TEST_REPORT.md), [changes](docs/CHANGELOG.md), and the unchanged [master specification](docs/MASTER_SPEC.md).

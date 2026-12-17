@@ -75,12 +75,15 @@ FSI.reward = (working, battle, seat) => {
     battle.participants[seat].instanceId !== working.value.instanceId
   )
     throw Error("Invalid reward");
-  if (working.rewardIds.has(battle.id)) return 0;
-  working.rewardIds.add(battle.id);
+  return FSI.awardMatchXp(working, battle.id, battle.winner === seat);
+};
+FSI.awardMatchXp = (working, matchId, won) => {
+  if (working.rewardIds.has(matchId)) return 0;
+  working.rewardIds.add(matchId);
   const before = working.value.xp;
   working.value.xp = Math.min(
     1900,
-    before + (battle.winner === seat ? FSI.config.winXP : FSI.config.playXP),
+    before + (won ? FSI.config.winXP : FSI.config.playXP),
   );
   working.value.level = Math.min(
     FSI.config.levelCap,

@@ -26,6 +26,7 @@ Master requirements: [MASTER_SPEC.md](MASTER_SPEC.md). Working title: Fool's Sta
 - [ ] Optional IndexedDB recovery and collection management.
 
 ## Phase 4 — Temporary private online play
+- [x] Local private-room preview using HTTP, server-side turns and dice, single-use codes and links, refresh recovery, and room expiration.
 - [ ] Authoritative shared engine, WebSocket server, RAM-only rooms.
 - [ ] Invite/reconnect tokens, expiry, limits and two-client tests.
 - [ ] Temporary best-of series; no persistent win/loss history.
