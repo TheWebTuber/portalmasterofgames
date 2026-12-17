@@ -26,6 +26,7 @@ const BREAKS = [
   // Added: free from Monday 12 October through Sunday 18 October 2026.
   ["2026-10-12", "2026-10-18", "October open week"],
 
+  ["2026-12-18", "2026-12-18", "Friday off"],
   ["2026-12-21", "2027-01-03", "Christmas break"],
   ["2027-03-26", "2027-03-26", "Good Friday"],
   ["2027-03-28", "2027-03-29", "Easter"],

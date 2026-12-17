@@ -597,9 +597,9 @@ STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:howling-hours-2026-12-18-1830@pmog.creatorpromote.com
-DTSTAMP:20261013T232536Z
-DTSTART;TZID=Europe/Amsterdam:20261218T183000
+UID:howling-hours-2026-12-18-0000@pmog.creatorpromote.com
+DTSTAMP:20261217T101810Z
+DTSTART;TZID=Europe/Amsterdam:20261218T000000
 DTEND;TZID=Europe/Amsterdam:20270103T230000
 SUMMARY:The Wolf Is Free (Howling Hours)
 DESCRIPTION:Continuous gaming availability. Amsterdam time. See https://pmog.creatorpromote.com/moon for the live schedule.
