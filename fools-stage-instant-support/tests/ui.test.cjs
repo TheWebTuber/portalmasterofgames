@@ -4,13 +4,50 @@ class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.hidden=false;this.disabled=false;this.value='';this.checked=true;this.dataset={};this.style={setProperty(){}};this.className='';this.textContent='';this.attrs={};this.classList={add:()=>{},remove:()=>{},toggle:()=>{}};}
  append(...items){this.children.push(...items);}replaceChildren(...items){this.children=items;}setAttribute(k,v){this.attrs[k]=v;}focus(){}scrollIntoView(){}click(){if(!this.disabled)return this.onclick?.();}
 }
-function app(motion=false){const html=fs.readFileSync(__dirname+'/../../fools-stage-instant.html','utf8'),ids={};for(const match of html.matchAll(/id="([^"]+)"/g))ids[match[1]]=new Element('div');ids.mode.value='local';ids.effects.checked=motion;ids['fast-speed'].checked=false;const nav=['play','online','characters','portal','rules'].map(id=>{const e=new Element('button');e.dataset.view=id;return e;});const timers=new Map();let sequence=0;
+function app(motion = false, { location, roomServer = "" } = {}) {
+ const html = fs.readFileSync(__dirname + "/../../fools-stage-instant.html", "utf8");
+ const ids = {};
+ for (const [, id] of html.matchAll(/id="([^"]+)"/g)) {
+   const element = new Element("div");
+   element.id = id;
+   ids[id] = element;
+ }
+ ids.mode.value = "local";
+ ids.effects.checked = motion;
+ ids["fast-speed"].checked = false;
+ ids["room-server"].content = roomServer;
+ const nav = ["play", "online", "characters", "portal", "rules"].map(id => {
+   const item = new Element("button");
+   item.dataset.view = id;
+   return item;
+ });
+ const timers = new Map();
+ let sequence = 0;
  const document={body:new Element('body'),getElementById:id=>{if(!ids[id])throw Error('Missing HTML ID '+id);return ids[id];},createElement:t=>new Element(t),querySelectorAll:s=>s==='[data-view]'?nav:s==='.view'?nav.map(n=>ids[n.dataset.view]):[]};
  const delays=new Map();
- const storage=new Map(),context=vm.createContext({document,window:{addEventListener(){}},navigator:{onLine:true},matchMedia:()=>({matches:false}),crypto,structuredClone,TextEncoder,Blob,URL,URLSearchParams,confirm:()=>true,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:(fn,delay)=>{timers.set(++sequence,fn);delays.set(sequence,delay);return sequence;},clearTimeout:id=>{timers.delete(id);delays.delete(id);}});
+ const storage=new Map(),context=vm.createContext({document,location,window:{addEventListener(){}},navigator:{onLine:true},matchMedia:()=>({matches:false}),crypto,structuredClone,TextEncoder,Blob,URL,URLSearchParams,confirm:()=>true,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:(fn,delay)=>{timers.set(++sequence,fn);delays.set(sequence,delay);return sequence;},clearTimeout:id=>{timers.delete(id);delays.delete(id);}});
  for(const name of ['data','characters','engine','reader','portal','d20-animation','online','ui'])vm.runInContext(fs.readFileSync(__dirname+'/../src/'+name+'.js','utf8'),context);
- return {ids,context,storage,timers,delays};
+ return {ids,nav,context,storage,timers,delays};
 }
+
+test("Private Duel directs the PMOG page to the hosted game and opens the lobby there", () => {
+  const gameUrl = "https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant";
+  const destinations = [];
+  const pmogLocation = new URL("https://pmog.creatorpromote.com/fools-stage-instant");
+  pmogLocation.assign = url => destinations.push(url);
+  const pmog = app(false, { location: pmogLocation });
+  pmog.nav.find(button => button.dataset.view === "online").click();
+  assert.deepEqual(destinations, [gameUrl]);
+
+  const hostedLocation = new URL(gameUrl);
+  hostedLocation.assign = pmogLocation.assign;
+  const hosted = app(false, { location: hostedLocation, roomServer: "same-origin" });
+  hosted.nav.find(button => button.dataset.view === "online").click();
+  assert.equal(hosted.ids.online.hidden, false);
+  assert.equal(hosted.ids.play.hidden, true);
+  assert.deepEqual(destinations, [gameUrl]);
+});
+
 test('local UI duel renders kits, completes, rematches and saves without hardware',async()=>{
  const {ids,storage,context}=app();vm.runInContext('Math.random = () => 0.25',context);assert.equal(ids.cast.children.length,2);await ids.start.click();assert.equal(ids.arena.hidden,false);assert.equal(ids.casting.hidden,true);assert.equal(ids.actions.children.length,7);assert.match(ids.log.children[0].textContent,/Heads.*Player 1/);
  let steps=0;while(!ids.result.children.length&&steps++<120){const attack=ids.actions.children.find(b=>b.dataset.action==='attack');assert.equal(attack.disabled,false);await attack.click();}

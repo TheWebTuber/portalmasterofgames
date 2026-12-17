@@ -60,7 +60,13 @@
   };
   document
     .querySelectorAll("[data-view]")
-    .forEach((b) => (b.onclick = () => view(b.dataset.view)));
+    .forEach((b) => (b.onclick = () => {
+      if (b.dataset.view === "online" && !onlineClient.available) {
+        location.assign("https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant");
+        return;
+      }
+      view(b.dataset.view);
+    }));
   function select(options, value, onchange) {
     const s = node("select");
     options.forEach(([v, t]) => {

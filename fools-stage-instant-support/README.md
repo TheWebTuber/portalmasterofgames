@@ -20,6 +20,8 @@ To test the scan-once workflow: open **Portal simulator**, connect, present a ta
 
 ## Try a Private Duel
 
+Select **Private Duel** on the PMOG game page to open the [hosted game](https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant). On the hosted page, **Private Duel** opens the room lobby.
+
 From the repository root, run `node fools-stage-instant-support/server/index.cjs` with Node.js 24 and open [the local game](http://127.0.0.1:8787/fools-stage-instant). Open **Private Duel**, choose a character, and create a room. Send the code or copy the link into a second browser tab on the same machine. The guest chooses a character and presses **Join duel**. A successful join uses up the invite, and unused invites expire after ten minutes.
 
 The room server generates rolls and validates turns. The browser checks for turns using short HTTP requests. Each player receives a separate session token for rejoining from the same tab after a refresh. This preview listens on the loopback address by default. AI and hot-seat play still work when the server is unavailable.
