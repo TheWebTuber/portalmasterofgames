@@ -82,17 +82,26 @@ test("expired invites close, abandoned rooms update both clients, and origins ar
   assert.equal((await request("state", { token: host.token })).body.phase, "closed");
 });
 
-test("the hosted game enables its own HTTPS room server and has a health check", async t => {
+test("the hosted game serves the site root and redirects previous game links", async t => {
   const publicOrigin = "https://fools-stage-example.onrender.com";
   const { request, origin } = await fixture(t, { allowedOrigins: [publicOrigin] });
-  const landing = await fetch(origin, { redirect: "manual" });
-  assert.equal(landing.status, 302);
-  assert.equal(landing.headers.get("location"), "/fools-stage-instant");
+  const landing = await fetch(origin + "/", { redirect: "manual" });
+  assert.equal(landing.status, 200);
+  assert.equal(landing.headers.get("location"), null);
   assert.deepEqual(await (await fetch(origin + "/healthz")).json(), { ok: true });
 
-  const page = await (await fetch(origin + "/fools-stage-instant")).text();
+  for (const oldPath of ["/fools-stage-instant", "/fools-stage-instant.html"]) {
+    const oldLink = await fetch(origin + oldPath + "?source=pmog#invite=ABCDEFGH", { redirect: "manual" });
+    assert.equal(oldLink.status, 302);
+    assert.equal(oldLink.headers.get("location"), "/?source=pmog");
+  }
+
+  const page = await landing.text();
   const configured = /<meta id="room-server" name="fsi-room-server" content="([^"]*)" \/>/.exec(page)?.[1];
   assert.equal(configured, "same-origin");
+  const script = /<script src="([^"]+\/online\.js[^"]*)"/.exec(page)?.[1];
+  assert.ok(script);
+  assert.equal((await fetch(new URL(script, landing.url))).status, 200);
   assert.equal(FSI.roomClient(configured, new URL(publicOrigin)).endpoint, publicOrigin);
   assert.equal(FSI.roomClient("", new URL("https://pmog.creatorpromote.com")).available, false);
   assert.equal((await request("create", { data: { character: alias }, from: publicOrigin })).status, 201);

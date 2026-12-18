@@ -68,17 +68,17 @@ function createDuelServer({ rooms = createRooms(), allowedOrigins = [] } = {}) {
       const url = new URL(req.url, "http://localhost");
       if (!url.pathname.startsWith(prefix)) {
         const resource = url.pathname;
-        if (["GET", "HEAD"].includes(req.method)) {
-          if (resource === "/healthz") return json(req, res, 200, { ok: true });
-          if (resource === "/") {
-            res.writeHead(302, { ...headers, Location: "/fools-stage-instant" });
-            return res.end();
-          }
+        if (!["GET", "HEAD"].includes(req.method)) return json(req, res, 404, { error: "Page not found." });
+        if (resource === "/healthz") return json(req, res, 200, { ok: true });
+        if (resource === "/fools-stage-instant" || resource === "/" + gamePage) {
+          // A Location without a fragment lets browsers keep invite and character-handoff fragments.
+          res.writeHead(302, { ...headers, Location: "/" + url.search });
+          return res.end();
         }
-        const relative = resource === "/fools-stage-instant" || resource === "/fools-stage-instant.html"
+        const relative = resource === "/"
           ? gamePage
           : resource.startsWith(support) && assets.has(resource.slice(support.length)) ? resource.slice(1) : null;
-        if (!relative || !["GET", "HEAD"].includes(req.method)) return json(req, res, 404, { error: "Page not found." });
+        if (!relative) return json(req, res, 404, { error: "Page not found." });
         let bytes = await readFile(path.join(root, relative));
         if (relative === gamePage) {
           // Enable rooms only on the version served by Node. The static site keeps its own configuration.
@@ -145,7 +145,7 @@ if (require.main === module) {
   server.on("error", error => { console.error(error.message); process.exitCode = 1; });
   server.listen(port, host, () => {
     const origin = renderOrigin || "http://" + host + ":" + server.address().port;
-    console.log("Private Duel: " + origin + "/fools-stage-instant");
+    console.log("Private Duel: " + origin + "/");
   });
 }
 

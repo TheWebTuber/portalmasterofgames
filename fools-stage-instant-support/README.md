@@ -20,11 +20,11 @@ To test the scan-once workflow: open **Portal simulator**, connect, present a ta
 
 ## Try a Private Duel
 
-Select **Private Duel** on the PMOG game page to open the [hosted game](https://fools-stage-instant-online.creatorpromote.com/fools-stage-instant). On the hosted page, **Private Duel** opens the room lobby.
+Select **Private Duel** on the PMOG game page to open the [hosted game](https://fools-stage-instant-online.creatorpromote.com/). On the hosted page, **Private Duel** opens the room lobby. The hosted server serves the game at its root and redirects older `/fools-stage-instant` and `/fools-stage-instant.html` links there. Existing links keep their invite code in the browser.
 
 To take a character along, open **My characters** on PMOG and click **Play online** on their card. The online lobby opens in a new tab with that character selected. The two tabs pass the character snapshot directly, and the online lobby keeps a newer local save for the same character when available. Choose **Save locally** on the online site after the duel to keep its progress there. A handoff from an NFC character loads a digital snapshot. Writing to a physical tag still requires an explicit save from a scanned character.
 
-From the repository root, run `node fools-stage-instant-support/server/index.cjs` with Node.js 24 and open [the local game](http://127.0.0.1:8787/fools-stage-instant). Open **Private Duel**, choose a character, and create a room. Send the code or copy the link into a second browser tab on the same machine. The guest chooses a character and presses **Join duel**. A successful join uses up the invite, and unused invites expire after ten minutes.
+From the repository root, run `node fools-stage-instant-support/server/index.cjs` with Node.js 24 and open [the local game](http://127.0.0.1:8787/). Open **Private Duel**, choose a character, and create a room. Send the code or copy the link into a second browser tab on the same machine. The guest chooses a character and presses **Join duel**. A successful join uses up the invite, and unused invites expire after ten minutes.
 
 The room server generates rolls and validates turns. The browser checks for turns using short HTTP requests. Each player receives a separate session token for rejoining from the same tab after a refresh. This preview listens on the loopback address by default. AI and hot-seat play still work when the server is unavailable.
 
